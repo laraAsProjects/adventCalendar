@@ -1,0 +1,5 @@
+
+# Advent calendar: one path per calendar, e.g. advent.<domain>/<id>/
+advent.{$DOMAIN} {
+	reverse_proxy advent:3000
+}

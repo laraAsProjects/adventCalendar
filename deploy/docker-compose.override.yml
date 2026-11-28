@@ -1,0 +1,9 @@
+# Advent calendar, added to an existing ~/server setup (Caddy + other apps).
+# Docker Compose reads this file automatically next to docker-compose.yml.
+# Passwords and photos live only in ./advent-data on the server, never in git.
+services:
+  advent:
+    build: https://github.com/laraAsProjects/adventCalendar.git#main
+    restart: unless-stopped
+    volumes:
+      - ./advent-data:/data

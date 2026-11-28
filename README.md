@@ -72,29 +72,32 @@ docker run --rm -v "$PWD/data:/data" advent sh scripts/prepare-photos.sh /data/r
 Behind an HTTPS proxy (e.g. Caddy) the login cookie is marked `Secure`
 automatically (via `X-Forwarded-Proto`).
 
-## On the server (next to cogni, behind the same Caddy)
+## On the server (added to an existing ~/server setup)
 
-Planned setup for `_public/2026-11_website/server/` (not added there yet):
+`deploy/` holds everything for the server; it is loaded with short commands,
+nothing has to be pasted. All scripts are safe to run twice, back up before
+changing anything and never delete.
 
-```yaml
-# docker-compose.yml, under services:
-  advent:
-    build: ${ADVENT_SRC:-https://github.com/laraAsProjects/adventCalendar.git#main}
-    restart: unless-stopped
-    volumes:
-      - ./advent-data:/data      # calendars.json + one photo folder per calendar
+| File | What |
+|---|---|
+| `deploy/setup-advent.sh` | adds `advent-data/`, `docker-compose.override.yml` and the Caddy block for `advent.<domain>` to `~/server` (backs up the Caddyfile first) |
+| `deploy/docker-compose.override.yml` | the `advent` service, built from this repo; data in `./advent-data` |
+| `deploy/Caddyfile.advent` | Caddy block that gets appended |
+| `scripts/set-passwords.js` | creates/updates `calendars.json` (asks for the passwords, backs up the old file) |
+
+```sh
+cd ~/server
+curl -fsSLO https://raw.githubusercontent.com/laraAsProjects/adventCalendar/main/deploy/setup-advent.sh
+sh setup-advent.sh
+docker compose build advent
+docker compose run --rm advent node scripts/set-passwords.js <id>:nordic <id2>:classic
+docker compose up -d advent
+docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 
-```
-# Caddyfile: one subdomain, one path per calendar (advent.<domain>/<id>/)
-advent.{$DOMAIN} {
-	reverse_proxy advent:3000
-}
-```
+Photos: copy a folder `01.jpg … 24.jpg` from the laptop to `~/server/advent-data/raw-<id>/`
+(`scp -r`), then
+`docker compose run --rm advent sh scripts/prepare-photos.sh /data/raw-<id> /data/<id>`.
 
-Then on the server: create `advent-data/calendars.json` (password set there,
-never sent anywhere else), copy the photos from the laptop into
-`advent-data/raw/` (e.g. with `scp`), run
-`docker compose run --rm advent sh scripts/prepare-photos.sh /data/raw /data/<id>`,
-delete `advent-data/raw/`, and start with `docker compose up -d --build`.
-DNS: one more A record `advent` pointing to the server's IP.
+**Update after a code change:** `docker compose build advent && docker compose up -d advent`
+(photos and passwords in `advent-data/` are never touched).
