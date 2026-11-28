@@ -57,7 +57,7 @@ body.layout-wide .only-tall, body.layout-tall .only-wide { display: none; }
 .spot .peek-frame { stroke: var(--accent); stroke-width: 4; }
 .spot.locked { cursor: default; filter: var(--locked-filter); }
 .spot.locked .num { fill: var(--num-locked); stroke-width: 3px; }
-.spot.ready, .spot.today { filter: drop-shadow(0 0 8px var(--glow)); }
+.spot.ready, .spot.today, .spot.seen { filter: drop-shadow(0 0 8px var(--glow)); }
 .spot.today { animation: pulse 1.8s infinite ease-in-out; }
 @keyframes pulse { 50% { transform: scale(1.08); filter: drop-shadow(0 0 16px var(--glow)); } }
 .spot:focus-visible { filter: drop-shadow(0 0 8px var(--accent)); }

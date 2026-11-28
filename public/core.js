@@ -12,6 +12,7 @@
 //     outline(s, attrs, parent, h)  -> the spot's shape (also used as photo clip)
 //     drawClosed(s, g, h)           -> how a closed spot looks
 //     drawPeek?(s, g, h)            -> how an opened spot looks (default h.defaultPeek: photo in the outline)
+//     peek?: false                  -> opened days look like open ones (no photo in the shape)
 //     numberSize?(s), init?(h)
 //   }
 //   h = helpers { el, starPoints, center, svg, defaultPeek }
@@ -87,7 +88,7 @@
   function draw(s, state) {
     const g = el("g", { class: `spot ${state}`, "data-day": s.day, role: "button", tabindex: 0, "aria-label": String(s.day) });
     const [cx, cy] = center(s);
-    if (state === "seen") {
+    if (state === "seen" && T.peek !== false) {
       T.drawPeek ? T.drawPeek(s, g, h) : defaultPeek(s, g);
       const bx = cx + (s.r ? s.r * 0.75 : s.w / 2 - 4), by = cy - (s.r ? s.r * 0.75 : s.h / 2 - 4);
       el("circle", { cx: bx, cy: by, r: 13, class: "badge" }, g);

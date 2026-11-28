@@ -4,6 +4,7 @@
 // See core.js for the API.
 (() => {
   window.THEME = {
+    peek: false, // opened days just stay lit (Lara, 2026-11-28)
     layouts: {
       wide: { viewBox: "0 0 1200 1000" },
       // Phones upright: a narrower, much taller view; all sky numbers move
