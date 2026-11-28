@@ -1,0 +1,12 @@
+/* Classic theme: the shared defaults in style.css are already this theme's colours. */
+.tree polygon { fill: #1f5e4a; }
+.tree .tree-snow { fill: #f4f8fc; }
+.smoke circle { fill: #cfd8e6; opacity: 0; animation: smoke 6s infinite; }
+.smoke circle:nth-child(2) { animation-delay: 2s; }
+.smoke circle:nth-child(3) { animation-delay: 4s; }
+@keyframes smoke { 0% { opacity: 0; transform: translateY(20px); } 30% { opacity: .5; } 100% { opacity: 0; transform: translateY(-40px); } }
+.glow circle { animation: flicker 5s infinite alternate; }
+@keyframes flicker { from { opacity: .75; } to { opacity: 1; } }
+#sky-stars circle { fill: #fff; opacity: .7; }
+#sky-stars .twinkle { animation: twinkle 3.5s infinite ease-in-out; }
+@keyframes twinkle { 50% { opacity: .15; } }

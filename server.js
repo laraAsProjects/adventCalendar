@@ -30,6 +30,8 @@ function loadConfig() {
     if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`calendar id '${id}': use only a-z, 0-9, -`);
     if (!cal.password) throw new Error(`calendar '${id}': password missing`);
     cal.year = Number(cal.year || new Date().getFullYear());
+    cal.theme = cal.theme || "classic";
+    if (!/^[a-z0-9-]+$/.test(cal.theme)) throw new Error(`calendar '${id}': bad theme name`);
   }
   return cfg;
 }
@@ -119,8 +121,14 @@ function sendFile(res, file, headers = {}) {
     send(res, 200, buf, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", ...headers });
   });
 }
-function sendPage(res, name, id) {
-  const html = fs.readFileSync(path.join(PUBLIC_DIR, name), "utf8").replaceAll("{{ID}}", id);
+function themeFor(cal, url) {
+  // DEV only: ?theme=<name> previews another design.
+  const t = url.searchParams.get("theme");
+  if (DEV && t && /^[a-z0-9-]+$/.test(t) && fs.existsSync(path.join(PUBLIC_DIR, "themes", t))) return t;
+  return cal.theme;
+}
+function sendPage(res, name, id, theme) {
+  const html = fs.readFileSync(path.join(PUBLIC_DIR, name), "utf8").replaceAll("{{ID}}", id).replaceAll("{{THEME}}", theme);
   send(res, 200, html, { "Content-Type": TYPES[".html"], "Cache-Control": "no-store" });
 }
 
@@ -145,7 +153,7 @@ function readBody(req, limit = 2000) {
 }
 
 // ---------- routes ----------
-//   /assets/...            page code (public, no secrets)
+//   /assets/...            page code and themes (public, no secrets)
 //   /<id>/                 login page or calendar
 //   /<id>/login   POST     {password}
 //   /<id>/state            {open: n}
@@ -156,8 +164,10 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     const parts = url.pathname.split("/").filter(Boolean);
 
-    if (parts[0] === "assets" && parts.length === 2 && /^[\w.-]+$/.test(parts[1])) {
-      return sendFile(res, path.join(PUBLIC_DIR, parts[1]), { "Cache-Control": "no-cache" });
+    // /assets/<file> or /assets/themes/<theme>/<file>
+    const assetOk = (p) => /^[\w-]+(\.[\w-]+)*$/.test(p);
+    if (parts[0] === "assets" && (parts.length === 2 || (parts.length === 4 && parts[1] === "themes")) && parts.slice(1).every(assetOk)) {
+      return sendFile(res, path.join(PUBLIC_DIR, ...parts.slice(1)), { "Cache-Control": "no-cache" });
     }
 
     const id = parts[0];
@@ -182,7 +192,7 @@ const server = http.createServer(async (req, res) => {
 
     const loggedIn = isLoggedIn(req, id, cal);
 
-    if (action === "" && parts.length === 1) return sendPage(res, loggedIn ? "calendar.html" : "login.html", id);
+    if (action === "" && parts.length === 1) return sendPage(res, loggedIn ? "calendar.html" : "login.html", id, themeFor(cal, url));
     if (!loggedIn) return send(res, 401, "Login needed");
 
     if (action === "state") {

@@ -1,0 +1,90 @@
+<!-- classic theme: scene drawn behind the numbers. Coordinates: x 0-1000, ground at the bottom (y 1200).
+     data-tall="<transform>" moves an element on tall screens; class only-wide / only-tall shows it in one layout only. -->
+  <defs>
+    <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="windowLight"><stop offset="0" stop-color="#ffe08a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b8503a"/><stop offset="1" stop-color="#8f3a2a"/></linearGradient>
+    <linearGradient id="hillBack" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dbe6f4"/><stop offset="1" stop-color="#b9cbe3"/></linearGradient>
+    <linearGradient id="hillFront" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#eef3fa"/><stop offset="1" stop-color="#d4e0ef"/></linearGradient>
+  </defs>
+
+  <g id="sky-stars"></g>
+  <circle cx="820" cy="170" r="150" fill="url(#moonGlow)" data-tall="translate(-30,-640)"/>
+
+  <!-- far mountains -->
+  <path d="M-3000 820 L-200 820 L60 640 L220 760 L380 610 L560 770 L720 640 L880 750 L1060 620 L1300 820 L4000 820 V5000 H-3000Z" fill="#33507e" opacity=".7"/>
+  <path d="M60 640 L20 668 L45 664 L70 676 L100 668 Z M380 610 L340 640 L368 632 L392 646 L420 638 Z M720 640 L690 663 L715 657 L735 668 L755 662 Z M1060 620 L1025 645 L1055 640 L1078 652 L1100 646 Z" fill="#e9f0fa" opacity=".8"/>
+
+  <!-- back hill -->
+  <path d="M-3000 830 L0 830 Q250 760 500 800 T1000 790 L4000 790 V5000 H-3000Z" fill="url(#hillBack)"/>
+
+  <!-- tree behind the shed -->
+  <g class="tree">
+    <polygon points="890,520 840,612 940,612"/>
+    <polygon points="890,572 825,684 955,684"/>
+    <polygon points="890,632 805,772 975,772"/>
+    <path class="tree-snow" d="M890 520 L872 553 Q890 545 908 553Z M890 572 L862 620 Q890 608 918 620Z M890 632 L855 690 Q890 676 925 690Z"/>
+  </g>
+
+  <!-- chimney (behind the roof) + smoke -->
+  <rect x="600" y="410" width="50" height="110" fill="#7a3e2e"/>
+  <rect x="594" y="402" width="62" height="14" rx="7" fill="#fff"/>
+  <g class="smoke"><circle cx="625" cy="390" r="12"/><circle cx="635" cy="365" r="16"/><circle cx="648" cy="334" r="20"/></g>
+
+  <!-- house -->
+  <rect x="300" y="560" width="400" height="370" fill="url(#wall)"/>
+  <g stroke="#7a2f22" stroke-width="3" opacity=".35">
+    <line x1="300" y1="610" x2="700" y2="610"/><line x1="300" y1="660" x2="700" y2="660"/><line x1="300" y1="710" x2="700" y2="710"/>
+    <line x1="300" y1="760" x2="700" y2="760"/><line x1="300" y1="810" x2="700" y2="810"/><line x1="300" y1="860" x2="700" y2="860"/>
+    <line x1="300" y1="910" x2="700" y2="910"/>
+  </g>
+  <polygon points="250,585 500,360 750,585" fill="#5a3226"/>
+  <polygon points="262,578 500,368 738,578 722,586 500,392 278,586" fill="#fbfdff"/>
+  <path d="M278 586 Q300 600 320 588 Q345 604 368 588 Q395 602 420 588 Q450 604 478 588 Q500 600 522 588 Q550 604 578 588 Q605 602 632 588 Q655 604 680 588 Q702 600 722 586Z" fill="#fbfdff"/>
+  <!-- warm light around the house windows -->
+  <g class="glow">
+    <circle cx="370" cy="650" r="70" fill="url(#windowLight)"/><circle cx="500" cy="650" r="70" fill="url(#windowLight)"/>
+    <circle cx="630" cy="650" r="70" fill="url(#windowLight)"/><circle cx="370" cy="800" r="70" fill="url(#windowLight)"/>
+    <circle cx="630" cy="800" r="70" fill="url(#windowLight)"/>
+  </g>
+  <rect x="440" y="928" width="120" height="14" rx="4" fill="#6b4a3a"/>
+  <!-- wreath above the door -->
+  <circle cx="500" cy="735" r="14" fill="none" stroke="#2f7a4f" stroke-width="7"/><circle cx="500" cy="748" r="4" fill="#d43c3c"/>
+
+  <!-- shed -->
+  <rect x="780" y="800" width="160" height="140" fill="#8c5a3c"/>
+  <g stroke="#6a3f28" stroke-width="3" opacity=".5"><line x1="820" y1="800" x2="820" y2="940"/><line x1="860" y1="800" x2="860" y2="940"/><line x1="900" y1="800" x2="900" y2="940"/></g>
+  <polygon points="765,810 860,725 955,810" fill="#5a3226"/>
+  <polygon points="772,806 860,730 948,806 935,812 860,748 785,812" fill="#fbfdff"/>
+
+  <!-- big tree on the left -->
+  <rect x="125" y="895" width="30" height="65" fill="#5b3a29"/>
+  <g class="tree">
+    <polygon points="140,540 68,662 212,662"/>
+    <polygon points="140,610 45,772 235,772"/>
+    <polygon points="140,700 18,902 262,902"/>
+    <path class="tree-snow" d="M140 540 L118 578 Q140 568 162 578Z M140 610 L108 664 Q140 650 172 664Z M140 700 L100 766 Q140 750 180 766Z"/>
+  </g>
+  <circle cx="140" cy="532" r="12" fill="#ffd34d"/>
+
+  <!-- front snow -->
+  <path d="M-3000 962 L0 962 Q300 922 600 952 T1000 942 L4000 942 V5000 H-3000Z" fill="url(#hillFront)"/>
+
+  <!-- snowman -->
+  <g class="snowman">
+    <circle cx="720" cy="1035" r="58" fill="#fff" stroke="#c9d6e6" stroke-width="3"/>
+    <circle cx="720" cy="955" r="42" fill="#fff" stroke="#c9d6e6" stroke-width="3"/>
+    <circle cx="720" cy="893" r="30" fill="#fff" stroke="#c9d6e6" stroke-width="3"/>
+    <rect x="696" y="848" width="48" height="12" rx="3" fill="#222"/><rect x="704" y="818" width="32" height="34" rx="3" fill="#222"/>
+    <rect x="704" y="842" width="32" height="6" fill="#c33"/>
+    <circle cx="710" cy="888" r="3.5" fill="#222"/><circle cx="730" cy="888" r="3.5" fill="#222"/>
+    <path d="M720 896 L748 902 L720 903Z" fill="#f08a24"/>
+    <path d="M692 922 Q720 935 748 922 L752 932 Q720 944 688 932Z" fill="#2f6db5"/>
+    <path d="M680 945 L635 915 M760 945 L805 912" stroke="#5b3a29" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- sled runners, mailbox post -->
+  <path d="M505 1128 L650 1128 Q668 1128 668 1110" fill="none" stroke="#4a2f27" stroke-width="6" stroke-linecap="round"/>
+  <path d="M535 1124 V1122 M625 1124 V1122" stroke="#4a2f27" stroke-width="6"/>
+  <rect x="845" y="1045" width="12" height="80" fill="#5b3a29"/>
+

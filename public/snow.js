@@ -4,6 +4,7 @@
   if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const ctx = c.getContext("2d");
   let w, h, flakes = [];
+  const snowColor = getComputedStyle(document.documentElement).getPropertyValue("--snow").trim() || "#fff";
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = innerWidth; h = innerHeight;
@@ -20,7 +21,7 @@
     for (const f of flakes) {
       f.y += f.v; f.drift += 0.01; f.x += Math.sin(f.drift) * 0.4;
       if (f.y > h + 10) Object.assign(f, newFlake(false));
-      ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = snowColor; ctx.fill();
     }
     requestAnimationFrame(tick);
   }
