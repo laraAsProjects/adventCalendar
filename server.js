@@ -27,7 +27,7 @@ function loadConfig() {
   const cfg = JSON.parse(fs.readFileSync(file, "utf8"));
   if (!cfg.secret || cfg.secret.length < 16) throw new Error("calendars.json: 'secret' missing or too short");
   for (const [id, cal] of Object.entries(cfg.calendars || {})) {
-    if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`calendar id '${id}': use only a-z, 0-9, -`);
+    if (!/^[A-Za-z0-9-]+$/.test(id)) throw new Error(`calendar id '${id}': use only letters, digits, -`);
     if (!cal.password) throw new Error(`calendar '${id}': password missing`);
     cal.year = Number(cal.year || new Date().getFullYear());
     cal.theme = cal.theme || "classic";
