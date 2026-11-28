@@ -1,0 +1,65 @@
+/* Line-art theme: white snowy scene, fine gold / champagne contours, no colour fills. */
+:root {
+  --bg: linear-gradient(to bottom, #f9f4ea 0%, #fcf9f3 45%, #fffefb 100%);
+  --bg-color: #fcf9f3;
+  --text: #7a5d2a;
+  --accent: #b08c45;
+  --accent-ink: #fffdf8;
+  --num: #9c772f;
+  --num-stroke: #fffdf8;
+  --num-locked: #c2ad7f;
+  --locked-filter: opacity(.62);
+  --glow: rgba(205, 165, 80, .7);
+  --snow: #d8c69c;
+  --viewer-bg: rgba(252, 249, 242, .95);
+  --input-bg: #fffdf8;
+  --input-border: #d9c69c;
+  --font: Didot, "Bodoni 72", "Hoefler Text", "Palatino Linotype", Palatino, "Book Antiqua", Garamond, "Liberation Serif", "Times New Roman", serif;
+
+  --line: #b8975a;       /* main contour */
+  --fine: #d4c092;       /* fine details */
+  --paper: #fffefb;      /* the only fill */
+  --cream: #fbf0d4;      /* lit windows (can be opened) */
+}
+
+/* ---------- scene ---------- */
+#scene .line { fill: none; stroke: var(--line); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+#scene .fine { fill: none; stroke: var(--fine); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+#scene .paper { fill: var(--paper); }
+#scene .garland { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 9; animation: garland 9s linear infinite; }
+@keyframes garland { to { stroke-dashoffset: -90; } }
+#scene .smoke { stroke-dasharray: 7 6; opacity: .8; animation: smoke 7s linear infinite; }
+@keyframes smoke { to { stroke-dashoffset: -130; } }
+
+#sparkles .dot { fill: #d8c49a; opacity: .7; }
+#sparkles .spark { fill: none; stroke: #ccb37c; stroke-width: 1; opacity: .8; }
+#sparkles .twinkle { animation: twinkle 5s infinite ease-in-out; }
+@keyframes twinkle { 50% { opacity: .1; } }
+
+/* ---------- numbers ---------- */
+.spot .num { font-weight: normal; stroke-width: 6px; letter-spacing: .02em; }
+#scene .spot .pane { fill: var(--paper); }
+#scene .spot.ready .pane, #scene .spot.today .pane { fill: var(--cream); }
+#scene .spot.today .pane { animation: warm 3.6s infinite ease-in-out; }
+@keyframes warm { 50% { fill: #f7e3b0; } }
+.spot.ready, .spot.today { filter: drop-shadow(0 0 6px var(--glow)); }
+.spot.locked .num { stroke-width: 4px; }
+.spot .ray { stroke: var(--line); animation: twinkle 4s infinite ease-in-out; }
+.spot .peek-frame { stroke: var(--accent); stroke-width: 2.4; }
+.spot .badge { fill: var(--accent-ink); stroke: var(--accent); stroke-width: 1.5; }
+.spot .num.small { font-size: 15px; fill: var(--num); }
+
+/* ---------- photo viewer ---------- */
+#photo { box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 7px var(--paper), 0 0 0 8px #e2d3ad, 0 12px 40px rgba(120, 90, 30, .18); }
+#close { background: var(--paper); border: 1.5px solid var(--accent); color: var(--accent); }
+
+/* ---------- login: lock drawn as an outline ---------- */
+.lock { filter: drop-shadow(0 0 8px rgba(205, 165, 80, .35)); }
+.lock path { stroke-width: 3; }
+.lock rect { fill: var(--paper); stroke: currentColor; stroke-width: 3; }
+.lock circle { fill: none; stroke: currentColor; stroke-width: 2.5; }
+#login input { border-width: 1.5px; font-family: var(--font); }
+#login input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(205, 165, 80, .15); }
+#login button { background: var(--paper); color: var(--accent); border: 1.5px solid var(--accent); font-size: 20px; }
+#login button:hover { background: var(--cream); }
+.spot .hit { fill: transparent; stroke: none; }

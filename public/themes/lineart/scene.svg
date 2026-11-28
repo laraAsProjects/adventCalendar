@@ -1,0 +1,133 @@
+<!-- lineart theme: a snowy village drawn with fine gold contours on white.
+     Wide coordinates: x 0-1200, ground at y 880. Tall: x 0-700, the village climbs a hill, ground at y 1440.
+     Each building group is drawn with its own ground at y 0 and centre at x 0; its translate() and
+     data-tall translate() must match the offsets G in theme.js.
+     Classes: line = main gold stroke, fine = thin champagne stroke, paper = white fill. -->
+  <defs>
+    <radialGradient id="laMoonGlow"><stop offset="0" stop-color="#f3e3bb" stop-opacity=".55"/><stop offset="1" stop-color="#f3e3bb" stop-opacity="0"/></radialGradient>
+    <symbol id="laFir" overflow="visible">
+      <path style="fill:var(--paper);stroke:var(--fine);stroke-width:1.3;stroke-linejoin:round" d="M0 -48 L-10 -30 H-5 L-15 -12 H-7 L-20 4 H20 L7 -12 H15 L5 -30 H10Z"/>
+      <path style="fill:none;stroke:var(--fine);stroke-width:1.3" d="M0 4 V10"/>
+    </symbol>
+    <symbol id="laTuft" overflow="visible">
+      <path style="fill:none;stroke:var(--fine);stroke-width:1.3;stroke-linecap:round" d="M-14 0 Q-7 -6 0 0 Q7 -6 14 0"/>
+    </symbol>
+  </defs>
+
+  <g id="sparkles"></g>
+  <circle cx="1080" cy="175" r="170" fill="url(#laMoonGlow)" data-tall="translate(-590,-40)"/>
+
+  <!-- wide: back hill with distant firs -->
+  <g class="only-wide">
+    <path class="paper" d="M-3000 830 C -400 820 100 770 380 790 C 620 806 820 760 1100 780 C 1300 794 1600 800 4000 820 V5000 H-3000Z"/>
+    <path class="fine" d="M-3000 830 C -400 820 100 770 380 790 C 620 806 820 760 1100 780 C 1300 794 1600 800 4000 820"/>
+    <use href="#laFir" x="-150" y="822"/><use href="#laFir" x="40" y="800"/><use href="#laFir" x="262" y="788"/>
+    <use href="#laFir" x="640" y="798"/><use href="#laFir" x="870" y="776"/><use href="#laFir" x="1180" y="786"/>
+    <use href="#laFir" x="1340" y="804"/><use href="#laFir" x="-330" y="826"/>
+  </g>
+
+  <!-- tall: far hill (cottage) -->
+  <g class="only-tall">
+    <path class="paper" d="M-3000 790 C 0 780 250 760 380 720 C 460 696 500 690 545 690 C 640 690 760 700 4000 705 V5000 H-3000Z"/>
+    <path class="fine" d="M-3000 790 C 0 780 250 760 380 720 C 460 696 500 690 545 690 C 640 690 760 700 4000 705"/>
+    <use href="#laFir" x="-120" y="786"/><use href="#laFir" x="30" y="780"/><use href="#laFir" x="300" y="745"/>
+    <use href="#laFir" x="395" y="712"/><use href="#laFir" x="700" y="700"/><use href="#laFir" x="860" y="702"/>
+  </g>
+
+  <!-- cottage -->
+  <g transform="translate(1090,880)" data-tall="translate(545,690)">
+    <path class="fine smoke" d="M-46 -246 c -12 -14 12 -24 0 -38 c -12 -14 12 -24 0 -38 c -12 -14 12 -24 0 -38"/>
+    <rect class="line paper" x="-58" y="-240" width="24" height="56"/>
+    <rect class="line paper" x="-62" y="-246" width="32" height="8" rx="2"/>
+    <polygon class="line paper" points="-104,-146 0,-252 104,-146"/>
+    <polyline class="fine" points="-88,-152 0,-240 88,-152"/>
+    <rect class="line paper" x="-86" y="-150" width="172" height="154"/>
+    <path class="line paper" d="M-104 -146 q13 12 26 0 q13 12 26 0 q13 12 26 0 q13 12 26 0 q13 12 26 0 q13 12 26 0 q13 12 26 0 q13 12 26 0"/>
+    <path class="paper" d="M-120 6 Q-60 -12 0 -4 Q60 -14 120 6 V24 H-120Z"/>
+    <path class="fine" d="M-120 6 Q-60 -12 0 -4 Q60 -14 120 6"/>
+  </g>
+
+  <!-- tall: middle hill (house, lanterns) -->
+  <g class="only-tall">
+    <path class="paper" d="M-3000 892 C -300 890 -50 880 100 880 L 380 884 C 470 890 520 960 600 1000 C 625 1010 650 1012 700 1012 C 900 1012 1200 1010 4000 1015 V5000 H-3000Z"/>
+    <path class="fine" d="M-3000 892 C -300 890 -50 880 100 880 L 380 884 C 470 890 520 960 600 1000 C 625 1010 650 1012 700 1012 C 900 1012 1200 1010 4000 1015"/>
+    <use href="#laFir" x="-60" y="888"/><use href="#laFir" x="440" y="900"/><use href="#laFir" x="760" y="1012"/>
+    <use href="#laTuft" x="260" y="920"/><use href="#laTuft" x="80" y="935"/><use href="#laTuft" x="580" y="1050"/>
+  </g>
+
+  <!-- house -->
+  <g transform="translate(150,880)" data-tall="translate(175,880)">
+    <path class="fine smoke" d="M60 -356 c -12 -14 12 -24 0 -38 c -12 -14 12 -24 0 -38 c -12 -14 12 -24 0 -38"/>
+    <rect class="line paper" x="45" y="-345" width="30" height="80"/>
+    <rect class="line paper" x="41" y="-352" width="38" height="8" rx="2"/>
+    <polygon class="line paper" points="-138,-224 0,-352 138,-224"/>
+    <polyline class="fine" points="-116,-232 0,-338 116,-232"/>
+    <rect class="line paper" x="-115" y="-228" width="230" height="232"/>
+    <path class="line paper" d="M-138 -224 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0 q11.5 12 23 0"/>
+    <!-- wreath with bow between the upper windows -->
+    <circle class="line" cx="0" cy="-162" r="11"/>
+    <circle class="fine" cx="0" cy="-162" r="6.5"/>
+    <path class="fine" d="M0 -151 l-7 7 M0 -151 l7 7 M-5 -153 q-6 -4 -1 -6 q4 2 6 6 q2 -4 6 -6 q5 2 -1 6"/>
+    <path class="fine" d="M-34 -114 H34"/>
+    <path class="paper" d="M-150 6 Q-75 -12 0 -4 Q75 -14 150 6 V24 H-150Z"/>
+    <path class="fine" d="M-150 6 Q-75 -12 0 -4 Q75 -14 150 6"/>
+  </g>
+
+  <!-- street lanterns (the lamp heads are numbers) -->
+  <g transform="translate(320,880)" data-tall="translate(365,880)">
+    <path class="line" d="M0 4 V-232 M-9 -232 H9 M-12 4 H12"/>
+    <path class="fine" d="M0 -60 q-16 -2 -16 -16 q0 -8 8 -8 M0 -60 q16 -2 16 -16 q0 -8 -8 -8"/>
+    <path class="fine" d="M0 -226 q-20 4 -22 18 q8 2 10 -6 M0 -226 q20 4 22 18 q-8 2 -10 -6"/>
+    <path class="paper" d="M-30 6 Q0 -8 30 6 V18 H-30Z"/><path class="fine" d="M-30 6 Q0 -8 30 6"/>
+  </g>
+  <g transform="translate(945,880)" data-tall="translate(640,1010)">
+    <path class="line" d="M0 4 V-232 M-9 -232 H9 M-12 4 H12"/>
+    <path class="fine" d="M0 -60 q-16 -2 -16 -16 q0 -8 8 -8 M0 -60 q16 -2 16 -16 q0 -8 -8 -8"/>
+    <path class="fine" d="M0 -226 q-20 4 -22 18 q8 2 10 -6 M0 -226 q20 4 22 18 q-8 2 -10 -6"/>
+    <path class="paper" d="M-30 6 Q0 -8 30 6 V18 H-30Z"/><path class="fine" d="M-30 6 Q0 -8 30 6"/>
+  </g>
+
+  <!-- front snow (both layouts), with firs beyond the screen edges -->
+  <g data-tall="translate(-50,560)">
+    <path class="paper" d="M-3000 884 C -600 876 200 892 600 882 C 900 875 1300 886 4000 880 V5000 H-3000Z"/>
+    <path class="line" d="M-3000 884 C -600 876 200 892 600 882 C 900 875 1300 886 4000 880"/>
+    <path class="fine" d="M-3000 965 C -200 950 300 975 700 952 C 1000 938 1500 960 4000 960"/>
+    <use href="#laTuft" x="80" y="925"/><use href="#laTuft" x="300" y="940"/><use href="#laTuft" x="640" y="920"/>
+    <use href="#laTuft" x="880" y="935"/><use href="#laTuft" x="1150" y="925"/><use href="#laTuft" x="470" y="985"/>
+  </g>
+  <g transform="translate(-60,884)" data-tall="translate(-45,1444)">
+    <use href="#laFir" transform="scale(2.4)"/><use href="#laFir" x="-48" y="2" transform="scale(1.7)"/>
+  </g>
+  <g transform="translate(1265,884)" data-tall="translate(748,1444)">
+    <use href="#laFir" transform="scale(2.2)"/><use href="#laFir" x="44" y="2" transform="scale(1.6)"/>
+  </g>
+
+  <!-- Christmas tree -->
+  <g transform="translate(480,880)" data-tall="translate(165,1440)">
+    <rect class="line paper" x="-12" y="-64" width="24" height="68"/>
+    <path class="line paper" d="M0 -282 Q -40 -170 -132 -62 Q -99 -46 -66 -60 Q -33 -44 0 -58 Q 33 -44 66 -60 Q 99 -46 132 -62 Q 40 -170 0 -282Z"/>
+    <path class="line paper" d="M0 -362 Q -30 -270 -102 -192 Q -68 -176 -34 -190 Q 0 -174 34 -190 Q 68 -176 102 -192 Q 30 -270 0 -362Z"/>
+    <path class="line paper" d="M0 -436 Q -22 -370 -72 -310 Q -36 -294 0 -308 Q 36 -294 72 -310 Q 22 -370 0 -436Z"/>
+    <path class="garland" d="M-46 -330 Q 4 -300 52 -334"/>
+    <path class="garland" d="M-74 -250 Q 0 -205 80 -262"/>
+    <path class="garland" d="M-104 -150 Q 10 -90 114 -160"/>
+    <path class="paper" d="M-150 6 Q-75 -12 0 -4 Q75 -14 150 6 V24 H-150Z"/>
+    <path class="fine" d="M-150 6 Q-75 -12 0 -4 Q75 -14 150 6"/>
+  </g>
+
+  <!-- church -->
+  <g transform="translate(770,880)" data-tall="translate(510,1440)">
+    <rect class="line paper" x="-46" y="-522" width="92" height="210"/>
+    <polygon class="line paper" points="-56,-522 0,-680 56,-522"/>
+    <path class="fine" d="M0 -680 L-24 -522 M0 -680 L24 -522"/>
+    <rect class="line paper" x="-54" y="-528" width="108" height="10" rx="2"/>
+    <path class="line" d="M0 -680 V-724 M-13 -708 H13"/>
+    <polygon class="line paper" points="-140,-242 0,-352 140,-242"/>
+    <polyline class="fine" points="-118,-250 0,-340 118,-250"/>
+    <circle class="fine" cx="0" cy="-292" r="13"/>
+    <rect class="line paper" x="-122" y="-246" width="244" height="250"/>
+    <path class="line paper" d="M-140 -242 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0 q11.67 12 23.33 0"/>
+    <path class="fine" d="M-122 -28 H-50 M50 -28 H122"/>
+    <path class="paper" d="M-160 6 Q-80 -12 0 -2 Q80 -14 160 6 V24 H-160Z"/>
+    <path class="fine" d="M-160 6 Q-80 -12 -48 -6 M48 -6 Q80 -14 160 6"/>
+  </g>

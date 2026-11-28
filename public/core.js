@@ -88,7 +88,7 @@
     const g = el("g", { class: `spot ${state}`, "data-day": s.day, role: "button", tabindex: 0, "aria-label": String(s.day) });
     const [cx, cy] = center(s);
     if (state === "seen") {
-      (T.drawPeek || defaultPeek)(s, g, h);
+      T.drawPeek ? T.drawPeek(s, g, h) : defaultPeek(s, g);
       const bx = cx + (s.r ? s.r * 0.75 : s.w / 2 - 4), by = cy - (s.r ? s.r * 0.75 : s.h / 2 - 4);
       el("circle", { cx: bx, cy: by, r: 13, class: "badge" }, g);
       el("text", { x: bx, y: by, class: "num small" }, g).textContent = s.day;
