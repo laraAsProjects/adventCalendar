@@ -1,0 +1,10 @@
+{
+  "name": "advent-calendar",
+  "private": true,
+  "description": "Password-protected online advent calendar: 24 numbers in a winter scene, one opens per day in December.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "DEV=1 node server.js"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,87 @@
+:root {
+  --sky-top: #070d24;
+  --sky-mid: #142350;
+  --sky-low: #2d4c82;
+  --gold: #ffd76a;
+  --cream: #fff8e6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-low) 100%) fixed;
+  background-color: var(--sky-mid);
+  color: var(--cream);
+  font-family: Georgia, "Times New Roman", serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+/* ---------- login ---------- */
+body.login { display: grid; place-items: center; }
+#login { position: relative; z-index: 3; display: grid; justify-items: center; gap: 22px; padding: 16px; }
+.lock { width: 72px; height: 72px; color: var(--gold); filter: drop-shadow(0 0 12px rgba(255, 215, 106, .5)); }
+#login .row { display: flex; gap: 8px; }
+#login input {
+  width: min(64vw, 260px); padding: 12px 16px; font-size: 18px; border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .12); color: #fff; outline: none;
+}
+#login input:focus { border-color: var(--gold); }
+#login button {
+  width: 50px; border-radius: 999px; border: 0; font-size: 22px; cursor: pointer;
+  background: var(--gold); color: #1b2a4a;
+}
+.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+
+/* ---------- scene ---------- */
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; }
+.tree polygon { fill: #1f5e4a; }
+.tree .tree-snow { fill: #f4f8fc; }
+.smoke circle { fill: #cfd8e6; opacity: 0; animation: smoke 6s infinite; }
+.smoke circle:nth-child(2) { animation-delay: 2s; }
+.smoke circle:nth-child(3) { animation-delay: 4s; }
+@keyframes smoke { 0% { opacity: 0; transform: translateY(20px); } 30% { opacity: .5; } 100% { opacity: 0; transform: translateY(-40px); } }
+.glow circle { animation: flicker 5s infinite alternate; }
+@keyframes flicker { from { opacity: .75; } to { opacity: 1; } }
+#sky-stars circle { fill: #fff; opacity: .7; }
+#sky-stars .twinkle { animation: twinkle 3.5s infinite ease-in-out; }
+@keyframes twinkle { 50% { opacity: .15; } }
+
+.spot { cursor: pointer; transform-box: fill-box; transform-origin: center; outline: none; }
+.spot .num {
+  fill: var(--cream); font-weight: bold; text-anchor: middle; dominant-baseline: central;
+  stroke: #2a1a10; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; pointer-events: none;
+}
+.spot .num.small { font-size: 15px; stroke-width: 0; fill: var(--gold); }
+.spot.locked { cursor: default; filter: saturate(.55) brightness(.72); }
+.spot.locked .num { fill: #b5ab98; stroke-width: 3px; }
+.spot.ready .num, .spot.today .num { fill: #fff; }
+.spot.ready, .spot.today { filter: drop-shadow(0 0 8px rgba(255, 215, 106, .95)); }
+.spot.today { animation: pulse 1.8s infinite ease-in-out; }
+@keyframes pulse { 50% { transform: scale(1.08); filter: drop-shadow(0 0 16px rgba(255, 215, 106, 1)); } }
+.spot:focus-visible { filter: drop-shadow(0 0 8px #fff); }
+.spot.wiggle { animation: wiggle .5s; }
+@keyframes wiggle { 20% { transform: rotate(-8deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
+@media (hover: hover) { .spot:not(.locked):hover { filter: drop-shadow(0 0 12px rgba(255, 215, 106, 1)); } }
+
+/* ---------- photo viewer ---------- */
+#viewer {
+  position: fixed; inset: 0; z-index: 5; display: grid; place-items: center;
+  background: rgba(5, 10, 30, .85); opacity: 0; transition: opacity .25s;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+#viewer.on { opacity: 1; }
+#viewer[hidden] { display: none; }
+#photo {
+  max-width: 100%; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px);
+  border-radius: 10px; box-shadow: 0 0 0 4px var(--cream), 0 10px 50px rgba(0, 0, 0, .6);
+  transform: scale(.85); transition: transform .3s;
+}
+#viewer.on #photo { transform: scale(1); }
+#close {
+  position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 48px; height: 48px;
+  border-radius: 50%; border: 2px solid var(--cream); background: rgba(0, 0, 0, .35); color: var(--cream);
+  font-size: 24px; cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

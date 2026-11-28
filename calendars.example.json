@@ -1,0 +1,6 @@
+{
+  "secret": "a long random text, e.g. from: openssl rand -base64 24",
+  "calendars": {
+    "fotos": { "password": "the shared password", "year": 2026 }
+  }
+}

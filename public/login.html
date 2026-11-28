@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>✨</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="login">
+<canvas id="snow"></canvas>
+<form id="login" autocomplete="on">
+  <svg class="lock" viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M20 28v-8a12 12 0 0 1 24 0v8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    <rect x="12" y="28" width="40" height="28" rx="6" fill="currentColor"/>
+    <circle cx="32" cy="41" r="4" fill="#1b2a4a"/>
+  </svg>
+  <div class="row">
+    <input id="pw" type="password" name="password" autocomplete="current-password" aria-label="Passwort" required autofocus>
+    <button type="submit" aria-label="Öffnen">➜</button>
+  </div>
+</form>
+<script src="/assets/snow.js"></script>
+<script>
+  const form = document.getElementById("login");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/{{ID}}/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: document.getElementById("pw").value }),
+    });
+    if (r.ok) return location.reload();
+    form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
+    document.getElementById("pw").select();
+  });
+</script>
+</body>
+</html>
