@@ -1,0 +1,70 @@
+/* Nordic theme: paper-cut winter night by a fjord, slow aurora, warm windows. */
+:root {
+  --bg: linear-gradient(to bottom, #050b18 0%, #0a1a2e 40%, #0f2c3c 75%, #14394a 100%);
+  --bg-color: #0a1a2e;
+  --text: #eaf1ee;
+  --accent: #f2c27a;              /* glow, frames, login button */
+  --accent-ink: #0d2230;
+  --num: #fffaf0;
+  --num-stroke: #10242c;
+  --num-locked: #a9bcbf;
+  --locked-filter: saturate(.45) brightness(.78);
+  --glow: rgba(255, 190, 105, .9);
+  --snow: #e6f0ef;
+  --viewer-bg: rgba(4, 14, 24, .88);
+  --input-bg: rgba(220, 240, 236, .08);
+  --input-border: rgba(170, 215, 205, .45);
+  --font: "Avenir Next", Avenir, "Gill Sans", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* numbers: clean, a bit lighter than the shared bold */
+.spot .num { font-weight: 600; stroke-width: 4px; letter-spacing: .02em; }
+.spot .num.small { font-size: 14px; }
+
+/* lit things (windows, doors, lanterns, stars) are dark until their day */
+.spot .pane { fill: url(#pane); }
+.spot .star-fill { fill: #f6dfa6; stroke: #fff3d6; stroke-width: 2; }
+.spot .rose { fill: rgba(140, 225, 190, .36); stroke: #bdf0d8; stroke-width: 2; }
+.spot .petals { fill: rgba(170, 240, 210, .3); }
+.spot .rug { fill: #8a4740; }
+.spot .halo { animation: flicker 4s infinite alternate ease-in-out; }
+.spot.locked .halo { display: none; }
+.spot.locked .pane { fill: #1f3a44; }
+.spot.locked .star-fill { fill: #3a5562; stroke: #6f8f98; }
+.spot.locked.k-bigstar .star-fill { fill: #557580; stroke: #b9cfd2; }
+.spot.locked .rose { fill: rgba(80, 150, 140, .26); stroke: #6f9f9a; }
+.spot.locked .petals { fill: rgba(80, 140, 130, .12); }
+.spot.locked .rug { fill: #4c3a3a; }
+.spot.locked .num { stroke: #0b1c23; }
+.spot .moon-face { fill: #eef2e6; }
+.spot .moon-shade { fill: #d3ddd2; opacity: .55; }
+.spot.locked .moon-face { fill: #9aa8a8; }
+.spot.locked .moon-shade { fill: #869595; }
+.spot.locked.k-moon .num { fill: #4f6368; stroke-width: 0; }
+.spot.k-moon .num { fill: #33484f; stroke-width: 0; }
+.spot.k-snowlantern.locked .pane { fill: #b9cbcb; }
+.spot.k-snowlantern.locked .num { fill: #61787d; stroke-width: 0; }
+
+/* scene */
+.flicker { animation: flicker 5s infinite alternate ease-in-out; }
+@keyframes flicker { 0% { opacity: .8; } 40% { opacity: 1; } 55% { opacity: .88; } 100% { opacity: .97; } }
+#sky-stars circle { fill: #dfeee9; opacity: .65; }
+#sky-stars .twinkle { animation: twinkle 5s infinite ease-in-out; }
+@keyframes twinkle { 50% { opacity: .15; } }
+
+.aurora .a1, .aurora .a2, .aurora .a3 { transform-box: fill-box; transform-origin: 50% 100%; }
+.aurora .a1 { animation: aurora1 38s infinite alternate ease-in-out; }
+.aurora .a2 { animation: aurora2 47s infinite alternate ease-in-out; }
+.aurora .a3 { animation: aurora3 29s infinite alternate ease-in-out; }
+@keyframes aurora1 { from { transform: translateX(-40px) scaleY(.92); opacity: .75; } to { transform: translateX(50px) scaleY(1.08); opacity: 1; } }
+@keyframes aurora2 { from { transform: translateX(60px) skewX(4deg); opacity: .9; } to { transform: translateX(-50px) skewX(-5deg); opacity: .55; } }
+@keyframes aurora3 { from { transform: translateX(-20px) scaleY(1.1); opacity: .5; } to { transform: translateX(40px) scaleY(.9); opacity: .9; } }
+
+/* login page: a faint aurora glow behind the lock */
+body.login::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 35% at 50% 18%, rgba(90, 210, 165, .18), transparent 70%),
+    radial-gradient(ellipse 60% 25% at 30% 30%, rgba(110, 150, 200, .12), transparent 70%);
+}
+body.login #login button { font-weight: 600; }
