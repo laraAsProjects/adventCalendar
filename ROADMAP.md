@@ -2,6 +2,11 @@
 
 Status: Claude-Notizen / Recherche, von Lara ungeprüft
 
+## Decided (Lara, 2026-11-28)
+
+- Photo calendar: theme `nordic`.
+- Second calendar (videos): idea is theme `lineart` (gold lines on white); `classic` stays available.
+
 ## Next
 
 - Put online on the server (once it is ready), under a URL that fits several calendars.
