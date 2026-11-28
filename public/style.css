@@ -41,9 +41,10 @@ body.login { display: grid; place-items: center; }
 @keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 
 /* ---------- scene + numbers ---------- */
-#scene { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; }
-body.calendar #scene { opacity: 0; transition: opacity .4s; }
-body.calendar.ready #scene { opacity: 1; }
+.scene { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; }
+body.calendar .scene { opacity: 0; transition: opacity .4s; }
+body.calendar.ready .scene { opacity: 1; }
+#scene { pointer-events: none; }
 body.layout-wide .only-tall, body.layout-tall .only-wide { display: none; }
 .decor { pointer-events: none; }
 
@@ -59,7 +60,7 @@ body.layout-wide .only-tall, body.layout-tall .only-wide { display: none; }
 .spot.locked .num { fill: var(--num-locked); stroke-width: 3px; }
 .spot.ready, .spot.today, .spot.seen { filter: drop-shadow(0 0 8px var(--glow)); }
 .spot.today { animation: pulse 1.8s infinite ease-in-out; }
-@keyframes pulse { 50% { transform: scale(1.08); filter: drop-shadow(0 0 16px var(--glow)); } }
+@keyframes pulse { 50% { transform: scale(1.08); } }  /* transform only: cheap to animate */
 .spot:focus-visible { filter: drop-shadow(0 0 8px var(--accent)); }
 .spot.wiggle { animation: wiggle .5s; }
 @keyframes wiggle { 20% { transform: rotate(-8deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }

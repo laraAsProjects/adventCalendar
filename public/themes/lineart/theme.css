@@ -23,12 +23,12 @@
 }
 
 /* ---------- scene ---------- */
-#scene .line { fill: none; stroke: var(--line); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-#scene .fine { fill: none; stroke: var(--fine); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
-#scene .paper { fill: var(--paper); }
-#scene .garland { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 9; animation: garland 9s linear infinite; }
+.scene .line { fill: none; stroke: var(--line); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.scene .fine { fill: none; stroke: var(--fine); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+.scene .paper { fill: var(--paper); }
+.scene .garland { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 9; animation: garland 9s linear infinite; }
 @keyframes garland { to { stroke-dashoffset: -90; } }
-#scene .smoke { stroke-dasharray: 7 6; opacity: .8; animation: smoke 7s linear infinite; }
+.scene .smoke { stroke-dasharray: 7 6; opacity: .8; animation: smoke 7s linear infinite; }
 @keyframes smoke { to { stroke-dashoffset: -130; } }
 
 #sparkles .dot { fill: #d8c49a; opacity: .7; }
@@ -38,9 +38,9 @@
 
 /* ---------- numbers ---------- */
 .spot .num { font-weight: normal; stroke-width: 6px; letter-spacing: .02em; }
-#scene .spot .pane { fill: var(--paper); }
-#scene .spot.ready .pane, #scene .spot.today .pane { fill: var(--cream); }
-#scene .spot.today .pane { animation: warm 3.6s infinite ease-in-out; }
+.scene .spot .pane { fill: var(--paper); }
+.scene .spot.ready .pane, .scene .spot.today .pane { fill: var(--cream); }
+.scene .spot.today .pane { animation: warm 3.6s infinite ease-in-out; }
 @keyframes warm { 50% { fill: #f7e3b0; } }
 .spot.ready, .spot.today { filter: drop-shadow(0 0 6px var(--glow)); }
 .spot.locked .num { stroke-width: 4px; }

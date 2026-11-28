@@ -33,6 +33,7 @@
   const svg = document.getElementById("scene");
   const backdrop = document.getElementById("backdrop");
   const layer = document.getElementById("spots");
+  const svgSpots = document.getElementById("scene-spots");
 
   const el = (name, attrs = {}, parent) => {
     const e = document.createElementNS(NS, name);
@@ -60,6 +61,7 @@
   }
   function applyLayout() {
     svg.setAttribute("viewBox", T.layouts[layout].viewBox);
+    svgSpots.setAttribute("viewBox", T.layouts[layout].viewBox);
     body.classList.toggle("layout-tall", layout === "tall");
     body.classList.toggle("layout-wide", layout === "wide");
     for (const e of backdrop.querySelectorAll("[data-tall]")) {

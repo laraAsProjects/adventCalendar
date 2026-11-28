@@ -14,8 +14,12 @@
 <!-- The scene comes from the theme (themes/<name>/scene.svg); core.js picks the
      layout (wide / tall) from the screen shape. Content runs on beyond the
      edges (overflow visible) so any screen shape is filled. -->
-<svg id="scene" preserveAspectRatio="xMidYMax meet">
+<svg id="scene" class="scene" preserveAspectRatio="xMidYMax meet">
   <g id="backdrop"></g>
+</svg>
+<!-- Numbers in their own layer: when one of them moves, the browser doesn't
+     have to redraw the whole (detailed) scene behind it. -->
+<svg id="scene-spots" class="scene" preserveAspectRatio="xMidYMax meet">
   <g id="spots"></g>
 </svg>
 
