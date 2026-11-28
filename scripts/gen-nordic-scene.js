@@ -1,216 +1,292 @@
-// Generates public/themes/nordic/scene.svg (paper-cut Nordic night).
+// Generates public/themes/nordic/scene.svg: a moonlit Lofoten fjord at night
+// (soft layered silhouettes, steep snowy peaks, rorbu cabins on stilts,
+// natural snowy firs, soft northern lights). Run: node scripts/gen-nordic-scene.js
+// Coordinates: wide x 0-1200, ground at the bottom (y 1000); the tall layout
+// adds sky up to y -650 (see theme.js). Everything runs far past the edges.
 const fs = require("fs");
 const OUT = require("path").join(__dirname, "..", "public", "themes", "nordic", "scene.svg");
 let seed = 11;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const f = (n) => Math.round(n * 10) / 10;
+const P = (pts) => pts.map(([x, y]) => `${f(x)},${f(y)}`).join(" L");
 
-// ---------- fir tree (paper-cut, notched tiers) ----------
-function fir(x, base, h, w, tiers) {
-  tiers = tiers || Math.max(4, Math.round(h / 32));
-  const top = base - h * 0.95;
-  const R = [], L = [];
-  for (let i = 1; i <= tiers; i++) {
-    const y = top + ((base - h * 0.08 - top) * i) / tiers;
-    const wi = (w / 2) * (0.25 + 0.75 * (i / tiers));
-    const tip = y + (h / tiers) * 0.12;
-    R.push(`${f(x + wi)},${f(tip)}`);
-    if (i < tiers) R.push(`${f(x + wi * 0.42)},${f(y - (h / tiers) * 0.05)}`);
-    L.unshift(`${f(x - wi)},${f(tip)}`);
-    if (i < tiers) L.unshift(`${f(x - wi * 0.42)},${f(y - (h / tiers) * 0.05)}`);
-  }
-  const tw = Math.max(3, w * 0.07);
-  return `M${f(x)},${f(top - h * 0.05)} L${R.join(" L")} L${f(x + tw)},${f(base - h * 0.08 + 2)} L${f(x + tw)},${f(base + 2)} L${f(x - tw)},${f(base + 2)} L${f(x - tw)},${f(base - h * 0.08 + 2)} L${L.join(" L")} Z`;
-}
-// snow on the tiers of a fir (thin lighter slivers on top of each tier)
-function firSnow(x, base, h, w, tiers) {
-  tiers = tiers || Math.max(4, Math.round(h / 32));
-  const top = base - h * 0.95;
-  let d = "";
-  for (let i = 1; i <= tiers; i++) {
-    const y = top + ((base - h * 0.08 - top) * i) / tiers;
-    const wi = (w / 2) * (0.25 + 0.75 * (i / tiers));
-    const tip = y + (h / tiers) * 0.12;
-    const ny = y - (h / tiers) * 0.05;
-    if (i % 2 === 0 || i === tiers) continue;
-    d += `M${f(x + wi * 0.42)},${f(ny)} L${f(x + wi)},${f(tip)} L${f(x + wi * 0.6)},${f(tip - 4)} Z `;
-  }
-  return d;
-}
-function forest(x0, x1, base, hMin, hMax, gap, jitterY = 0, widthK = 0.42) {
-  let d = "";
-  for (let x = x0; x < x1; x += gap * (0.6 + rnd() * 0.8)) {
-    const h = hMin + rnd() * (hMax - hMin);
-    d += fir(x, base + rnd() * jitterY, h, h * widthK) + " ";
-  }
-  return d;
-}
-
-// ---------- mountains ----------
-function ridge(pts, base) {
-  return `M-3000,${base} L${pts.map(([x, y]) => `${x},${y}`).join(" L")} L4200,${base} V5000 H-3000 Z`;
-}
-function caps(pts, t, jag) {
-  let d = "";
-  for (let i = 1; i < pts.length - 1; i++) {
-    const [px, py] = pts[i], [ax, ay] = pts[i - 1], [bx, by] = pts[i + 1];
-    if (py > ay || py > by) continue; // only peaks
-    const A = [px + (ax - px) * t, py + (ay - py) * t];
-    const B = [px + (bx - px) * t, py + (by - py) * t];
-    let s = `M${f(px)},${f(py)} L${f(B[0])},${f(B[1])}`;
-    const n = 5;
-    for (let k = 1; k < n; k++) {
-      const x = B[0] + ((A[0] - B[0]) * k) / n, y = B[1] + ((A[1] - B[1]) * k) / n;
-      s += ` L${f(x)},${f(y + (k % 2 ? jag : -jag * 0.3))}`;
+// ---------- natural fir: drooping, irregular branches with snow ----------
+function fir(x, base, h, w, detail = 11) {
+  const top = base - h, tiers = Math.max(6, Math.round(h / detail));
+  let body = "", snow = "";
+  body += `M${f(x - 1.5)},${f(top + 6)} L${f(x)},${f(top)} L${f(x + 1.5)},${f(top + 6)} L${f(x + w * 0.04)},${f(base)} L${f(x - w * 0.04)},${f(base)} Z `;
+  for (let i = 0; i < tiers; i++) {
+    const t = (i + 0.6) / tiers;                       // 0 top .. 1 bottom
+    const y = top + h * 0.04 + t * h * 0.86 + (rnd() - 0.5) * (h / tiers) * 0.9;
+    for (const side of [-1, 1]) {
+      if (rnd() < 0.08 && i > 2) continue;              // a gap now and then
+      const L = (w / 2) * (0.18 + 0.82 * Math.pow(t, 0.85)) * (0.6 + rnd() * 0.6);
+      const droop = L * (0.28 + rnd() * 0.18), th = Math.max(3, (h / tiers) * (1.1 + rnd() * 0.5));
+      const tx = x + side * L, ty = y + droop;
+      // upper edge (curved), tip, lower edge with small needle notches back to the trunk
+      let d = `M${f(x)},${f(y)} Q${f(x + side * L * 0.55)},${f(y - th * 0.15)} ${f(tx)},${f(ty)}`;
+      const n = 4;
+      for (let k = 1; k <= n; k++) {
+        const u = k / n;
+        const lx = tx + (x - tx) * u, ly = ty + th * 0.55 + (y + th - ty - th * 0.55) * u;
+        d += ` L${f(lx + side * 3)},${f(ly + (k % 2 ? 3 : -2))}`;
+      }
+      body += d + " Z ";
+      if (rnd() < 0.5) {
+        // a lump of snow on the outer half of the branch
+        const s0 = L * (0.15 + rnd() * 0.3), s1 = Math.min(L * 0.95, s0 + L * (0.3 + rnd() * 0.4));
+        const y0 = y + droop * (s0 / L) * 0.8 - 1, y1 = y + droop * (s1 / L) * 0.9 - 1, bump = th * (0.35 + rnd() * 0.4);
+        snow += `M${f(x + side * s0)},${f(y0)} Q${f(x + side * (s0 + s1) / 2)},${f((y0 + y1) / 2 - bump)} ${f(x + side * s1)},${f(y1)} Q${f(x + side * (s0 + s1) / 2)},${f((y0 + y1) / 2 + th * 0.15)} ${f(x + side * s0)},${f(y0)} Z `;
+      }
     }
-    d += s + ` L${f(A[0])},${f(A[1])} Z `;
   }
-  return d;
+  return { body, snow };
 }
-const farPts = [[-1500, 560], [-1250, 380], [-1000, 520], [-760, 330], [-520, 480], [-300, 360], [-80, 500], [130, 350], [300, 450], [470, 300], [640, 440], [800, 340], [960, 470], [1120, 320], [1320, 460], [1520, 350], [1760, 500], [2000, 360], [2250, 520], [2500, 400], [2750, 560]];
-const nearPts = [[-1500, 600], [-1180, 470], [-900, 590], [-640, 450], [-380, 580], [-150, 470], [60, 560], [250, 440], [420, 570], [560, 520], [700, 590], [880, 480], [1050, 570], [1230, 430], [1420, 580], [1650, 470], [1900, 590], [2150, 480], [2400, 600], [2750, 520]];
+function forest(list, detail) {
+  let body = "", snow = "";
+  for (const [x, base, h, w] of list) { const t = fir(x, base, h, w, detail); body += t.body; snow += t.snow; }
+  return { body, snow };
+}
+function row(x0, x1, base, hMin, hMax, gap, jitterY = 0, wk = 0.5) {
+  const l = [];
+  for (let x = x0; x < x1; x += gap * (0.6 + rnd() * 0.8)) { const h = hMin + rnd() * (hMax - hMin); l.push([x, base + rnd() * jitterY, h, h * wk * (0.85 + rnd() * 0.3)]); }
+  return l;
+}
 
-// ---------- aurora curtains ----------
+// ---------- mountains: jagged ridge by midpoint displacement ----------
+function ridgePts(keys, rough) {
+  let pts = keys.map((p) => [...p]);
+  for (let lvl = 0; lvl < 5; lvl++) {
+    const next = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+      const len = Math.hypot(bx - ax, by - ay);
+      next.push([(ax + bx) / 2 + (rnd() - 0.5) * len * 0.12, (ay + by) / 2 + (rnd() - 0.5) * len * rough], pts[i]);
+    }
+    pts = next;
+  }
+  return pts;
+}
+function mountain(id, keys, base, c) {
+  const pts = ridgePts(keys, c.rough);
+  const outline = `M-3000,${base} L${P(pts)} L4200,${base} L4200,${base + 400} L-3000,${base + 400} Z`;
+  // Faces: from every summit a jagged spur runs down to the fjord. The slope left
+  // of it (away from the moon) is in shadow, so each peak reads as a 3D form.
+  // Exposed dark rock follows the spur crest; faint snow gullies streak the shadow.
+  const W = 4, maxI = [], minI = [];
+  for (let i = W; i < pts.length - W; i++) {
+    const win = pts.slice(i - W, i + W + 1).map((p) => p[1]);
+    if (pts[i][1] === Math.min(...win)) maxI.push(i);
+    if (pts[i][1] === Math.max(...win)) minI.push(i);
+  }
+  let shade = "", rock = "", gully = "";
+  for (const m of maxI) {
+    const l = [...minI].reverse().find((i) => i < m) ?? Math.max(0, m - 8);
+    const [px, py] = pts[m], hgt = base - py;
+    const spur = [[px, py]];
+    const lean = (rnd() - 0.25) * hgt * 0.35;
+    for (let j = 1; j <= 8; j++) { const u = j / 8; spur.push([px + lean * u + (rnd() - 0.5) * 12, py + hgt * u]); }
+    shade += `M${P(pts.slice(l, m + 1))} L${P(spur.slice(1))} L${f(pts[l][0] - 10)},${base} Z `;
+    // rock along the crest of the spur (on its shadow side), for part of its length
+    const k0 = Math.floor(rnd() * 2), k1 = Math.min(8, k0 + 2 + Math.floor(rnd() * 4));
+    const seg = spur.slice(k0, k1 + 1);
+    const wd = 5 + rnd() * 9;
+    rock += `M${P(seg)} L${P(seg.slice().reverse().map(([x, y], j) => [x - wd * (0.4 + 0.6 * Math.sin((j / seg.length) * Math.PI)) - 2, y + 3]))} Z `;
+    // gullies in the shadowed face
+    for (let g = 0; g < 2; g++) {
+      const off = 14 + rnd() * 40, u0 = 0.1 + rnd() * 0.2, u1 = u0 + 0.25 + rnd() * 0.35;
+      const A = [px - off + lean * u0, py + hgt * u0], B = [px - off * 0.8 + lean * u1, py + hgt * u1];
+      if (A[1] < pts[l][1] - 0 && rnd() < 0.3) continue;
+      gully += `M${f(A[0] - 1.5)},${f(A[1])} L${f(A[0] + 1.5)},${f(A[1])} L${f(B[0] + 0.5)},${f(B[1])} L${f(B[0] - 0.5)},${f(B[1])} Z `;
+    }
+  }
+  const lit = "";
+  return `<clipPath id="${id}Clip"><path d="${outline}"/></clipPath>
+  <g id="${id}" filter="url(#soft)">
+    <path d="${outline}" fill="${c.body}"/>
+    <g clip-path="url(#${id}Clip)">
+      <path d="${shade}" fill="${c.shade}" opacity=".85"/>
+      <path d="${rock}" fill="${c.rock}" opacity="${c.rockO}"/>
+      <path d="${gully}" fill="${c.lit}" opacity=".35"/>
+      <rect x="-3000" y="${base - c.haze}" width="7200" height="${c.haze}" fill="url(#haze)"/>
+    </g>
+  </g>`;
+}
+
+// ---------- northern lights: soft blurred curtains with faint rays ----------
 function curtain(x0, x1, yBottom, amp, height, phase) {
-  const n = 40, bot = [], top = [];
+  const n = 60, bot = [], top = [];
   for (let i = 0; i <= n; i++) {
-    const x = x0 + ((x1 - x0) * i) / n;
-    const t = (x - x0) / 260; const y = yBottom + Math.sin(t * 1.1 + phase) * amp + Math.sin(t * 0.43 + phase * 2) * amp * 0.7;
+    const x = x0 + ((x1 - x0) * i) / n, t = (x - x0) / 260;
+    const y = yBottom + Math.sin(t * 1.1 + phase) * amp + Math.sin(t * 0.43 + phase * 2) * amp * 0.7;
     bot.push([x, y]);
     top.push([x + Math.sin(t * 1.3 + phase) * 20, y - height * (0.9 + 0.1 * Math.sin(t * 0.8 + phase * 3))]);
   }
-  const p = (a) => a.map(([x, y]) => `${f(x)},${f(y)}`);
-  return `M${p(bot).join(" L")} L${p(top.reverse()).join(" L")} Z`;
+  return `M${P(bot)} L${P(top.reverse())} Z`;
 }
-function aurora(cls, yShift, hK) {
-  return `<g class="aurora ${cls}">
-    <g transform="rotate(-7 600 330)"><g class="a1"><path d="${curtain(-1600, 2800, 330, 50, 300, 0.4)}" fill="url(#aurA)"/><path d="${curtain(-1600, 2800, 330, 50, 300, 0.4)}" fill="url(#rays)" mask="url(#aurMask)"/></g></g>
-    <g transform="rotate(5 600 250)"><g class="a2"><path d="${curtain(-1600, 2800, 250, 60, 260, 2.1)}" fill="url(#aurB)"/><path d="${curtain(-1600, 2800, 250, 60, 260, 2.1)}" fill="url(#rays)" mask="url(#aurMask)"/></g></g>
-    <g transform="rotate(-3 600 400)"><g class="a3"><path d="${curtain(-1600, 2800, 400, 40, 220, 4.3)}" fill="url(#aurA)"/><path d="${curtain(-1600, 2800, 400, 40, 220, 4.3)}" fill="url(#rays)" mask="url(#aurMask)"/></g></g>
+const band = (cls, rot, cxy, d, fill) =>
+  `<g transform="rotate(${rot} ${cxy})"><g class="${cls}"><path d="${d}" fill="${fill}"/><path d="${d}" fill="url(#rays)" mask="url(#aurMask)"/></g></g>`;
+const auroraWide = `<g class="aurora only-wide" filter="url(#aurBlur)">
+    ${band("a1", -7, "600 330", curtain(-1600, 2800, 330, 50, 300, 0.4), "url(#aurA)")}
+    ${band("a2", 5, "600 250", curtain(-1600, 2800, 250, 60, 260, 2.1), "url(#aurB)")}
+    ${band("a3", -3, "600 400", curtain(-1600, 2800, 420, 40, 220, 4.3), "url(#aurA)")}
   </g>`;
-}
-function auroraTall() {
-  return `<g class="aurora only-tall">
-    <g transform="rotate(-16 600 -260)"><g class="a1"><path d="${curtain(-1600, 2800, -260, 70, 520, 0.9)}" fill="url(#aurA)"/><path d="${curtain(-1600, 2800, -260, 70, 520, 0.9)}" fill="url(#rays)" mask="url(#aurMask)"/></g></g>
-    <g transform="rotate(12 600 -480)"><g class="a2"><path d="${curtain(-1600, 2800, -480, 60, 420, 2.7)}" fill="url(#aurB)"/><path d="${curtain(-1600, 2800, -480, 60, 420, 2.7)}" fill="url(#rays)" mask="url(#aurMask)"/></g></g>
-    <g transform="rotate(-6 600 160)"><g class="a3"><path d="${curtain(-1600, 2800, 160, 55, 380, 5.1)}" fill="url(#aurA)"/><path d="${curtain(-1600, 2800, 160, 55, 380, 5.1)}" fill="url(#rays)" mask="url(#aurMask)"/></g></g>
+const auroraTall = `<g class="aurora only-tall" filter="url(#aurBlur)">
+    ${band("a1", -16, "600 -260", curtain(-1600, 2800, -260, 70, 520, 0.9), "url(#aurA)")}
+    ${band("a2", 12, "600 -480", curtain(-1600, 2800, -480, 60, 420, 2.7), "url(#aurB)")}
+    ${band("a3", -6, "600 160", curtain(-1600, 2800, 200, 55, 380, 5.1), "url(#aurA)")}
   </g>`;
-}
 
-// ---------- houses ----------
-function house({ x, y, w, h, peak, color, roof, plank }) {
-  const ex = 18;
-  const cx = x + w / 2;
-  let s = `<g class="house" filter="url(#paper)">`;
-  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}"/>`;
+// ---------- rorbu: gable-end fisherman's cabin on stilts ----------
+function rorbu({ x, y, w, h, peak, color, dark, stilt }) {
+  const base = y + h, cx = x + w / 2, ex = 16;
+  let s = `<g class="house">`;
+  // stilts and cross braces into the water
+  let st = "";
+  for (let sx = x + 6; sx <= x + w - 6; sx += (w - 12) / 3) st += `M${f(sx - 3)},${base} h6 v${stilt} h-6 Z `;
+  s += `<path d="${st}" fill="#23272b"/>`;
+  s += `<path d="M${x + 6},${base + 6} L${x + w - 6},${base + stilt - 8} M${x + w - 6},${base + 6} L${x + 6},${base + stilt - 8}" stroke="#23272b" stroke-width="2.5" opacity=".8"/>`;
+  s += `<rect x="${x - 4}" y="${base - 2}" width="${w + 8}" height="8" fill="#2c2b2b"/>`;
+  // wall + gable, vertical cladding
+  s += `<path d="M${x},${base} V${y} L${cx},${peak + 12} L${x + w},${y} V${base} Z" fill="${color}"/>`;
   let lines = "";
-  for (let lx = x + 12; lx < x + w - 4; lx += 13) lines += `M${lx},${y + 4} V${y + h} `;
-  s += `<path d="${lines}" stroke="${plank}" stroke-width="2" opacity=".55"/>`;
-  // gable triangle (wall colour), then roof band with snow
-  s += `<polygon points="${x},${y} ${cx},${peak + 14} ${x + w},${y}" fill="${color}"/>`;
-  s += `<path d="M${x - ex},${y + 10} L${cx},${peak} L${x + w + ex},${y + 10} L${x + w + ex - 10},${y + 16} L${cx},${peak + 22} L${x - ex + 10},${y + 16} Z" fill="${roof}"/>`;
-  s += `<path d="M${x - ex - 4},${y + 8} L${cx},${peak - 6} L${x + w + ex + 4},${y + 8} L${x + w + ex - 2},${y + 13} Q${x + w - 10},${y + 4} ${x + w - 30},${y - 8} L${cx},${peak + 8} L${x + 30},${y - 8} Q${x + 10},${y + 4} ${x - ex + 2},${y + 13} Z" fill="#e6eeec"/>`;
+  for (let lx = x + 9; lx < x + w - 3; lx += 9) {
+    const yTop = lx < cx ? y - (y - peak - 12) * ((lx - x) / (w / 2)) : y - (y - peak - 12) * ((x + w - lx) / (w / 2));
+    lines += `M${lx},${f(yTop + 3)} V${base} `;
+  }
+  s += `<path d="${lines}" stroke="${dark}" stroke-width="1.5" opacity=".55"/>`;
+  // moonlight from the right: a soft lighter wash on the right half
+  s += `<path d="M${cx},${peak + 12} L${x + w},${y} V${base} H${cx} Z" fill="#fff" opacity=".06"/>`;
+  // white corner boards and barge boards
+  s += `<rect x="${x}" y="${y}" width="6" height="${h}" fill="#e9edf0"/><rect x="${x + w - 6}" y="${y}" width="6" height="${h}" fill="#e9edf0"/>`;
+  s += `<path d="M${x - ex},${y + 8} L${cx},${peak} L${x + w + ex},${y + 8}" fill="none" stroke="#e9edf0" stroke-width="6" stroke-linejoin="round"/>`;
+  // snow on the roof: a thick, soft cushion along both slopes
+  s += `<path d="M${x - ex - 6},${y + 6} Q${x - ex + 10},${y - 6} ${f(x + w * 0.2)},${f(y - (y - peak) * 0.45 - 6)} L${cx},${peak - 12} L${f(x + w * 0.8)},${f(y - (y - peak) * 0.45 - 6)} Q${x + w + ex - 10},${y - 6} ${x + w + ex + 6},${y + 6} Q${x + w + ex},${y + 10} ${x + w + ex - 6},${y + 6} L${cx},${peak - 2} L${x - ex + 6},${y + 6} Q${x - ex},${y + 10} ${x - ex - 6},${y + 6} Z" fill="#eef3f7"/>`;
   s += `</g>`;
   return s;
 }
 
-const svg = `<!-- nordic theme: paper-cut Nordic winter night. Generated layer by layer (back to front).
-     Coordinates: wide x 0-1200, ground at the bottom (y 1000); tall adds sky up to y -850.
+// ---------- layers ----------
+const farKeys = [[-1500, 520], [-1200, 360], [-900, 470], [-600, 330], [-350, 450], [-100, 350], [90, 410], [180, 360], [300, 470], [480, 340], [560, 380], [640, 300], [700, 390], [820, 450], [930, 360], [1050, 470], [1180, 400], [1300, 440], [1450, 320], [1700, 460], [2000, 340], [2300, 480], [2750, 400]];
+const nearKeys = [[-1500, 560], [-1100, 420], [-800, 540], [-500, 450], [-200, 560], [30, 440], [150, 500], [250, 465], [380, 570], [520, 540], [700, 590], [900, 520], [1020, 450], [1120, 490], [1250, 570], [1500, 450], [1800, 560], [2100, 460], [2750, 560]];
+seed = 21;
+const far = mountain("mFar", farKeys, 620, { rough: 0.22, body: "#a3b7ca", lit: "#d0dce7", shade: "#7891ab", rock: "#566e88", rockO: 0.5, haze: 150 });
+seed = 33;
+const near = mountain("mNear", nearKeys, 625, { rough: 0.26, body: "#8aa2b9", lit: "#c9d6e3", shade: "#4b6681", rock: "#273a50", rockO: 0.7, haze: 90 });
+
+seed = 5;
+const farShore = { body: row(-900, 2200, 628, 12, 26, 9, 3, 0.4).map(([x, b, h, w]) => `M${f(x)},${f(b - h)} L${f(x + w / 2)},${f(b)} L${f(x - w / 2)},${f(b)} Z`).join(" "), snow: "" };
+seed = 7;
+const backTrees = forest([...row(560, 2200, 690, 70, 130, 30, 12, 0.5), ...row(-900, 60, 700, 80, 140, 34, 10, 0.5)], 17);
+seed = 9;
+const midTrees = forest([[995, 790, 150, 76], [1045, 800, 110, 56], [1110, 805, 175, 86], [1160, 800, 120, 60]]);
+seed = 13;
+const bigTrees = forest([[40, 965, 540, 250], [-120, 985, 640, 290], [-300, 995, 500, 240], [1185, 965, 540, 250], [1340, 990, 640, 290], [1510, 995, 520, 240], [1700, 995, 560, 260], [-480, 995, 560, 260]]);
+
+const svg = `<!-- nordic theme: moonlit Lofoten fjord at night. GENERATED by scripts/gen-nordic-scene.js, edit that, not this file.
+     Coordinates: wide x 0-1200, ground at the bottom (y 1000); tall adds sky up to y -650.
      data-tall="<transform>" moves an element on tall screens; class only-wide / only-tall shows it in one layout only. -->
   <defs>
-    <filter id="paper" x="-5%" y="-10%" width="110%" height="130%">
-      <feDropShadow dx="0" dy="-3" stdDeviation="4" flood-color="#020b12" flood-opacity=".55"/>
+    <filter id="soft" x="-5%" y="-10%" width="110%" height="130%">
+      <feDropShadow dx="0" dy="-2" stdDeviation="5" flood-color="#0a1a2c" flood-opacity=".3"/>
     </filter>
-    <filter id="paperSoft" x="-5%" y="-10%" width="110%" height="130%">
-      <feDropShadow dx="0" dy="-2" stdDeviation="6" flood-color="#020b12" flood-opacity=".4"/>
-    </filter>
+    <filter id="aurBlur" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
     <linearGradient id="aurA" x1="0" x2="0" y1="1" y2="0">
-      <stop offset="0" stop-color="#c8ffe4" stop-opacity="0"/>
-      <stop offset=".03" stop-color="#b4fbd8" stop-opacity=".75"/>
-      <stop offset=".12" stop-color="#62d9a8" stop-opacity=".42"/>
-      <stop offset=".35" stop-color="#2fa48c" stop-opacity=".16"/>
-      <stop offset=".7" stop-color="#2a8f8a" stop-opacity="0"/>
+      <stop offset="0" stop-color="#bff7de" stop-opacity="0"/>
+      <stop offset=".05" stop-color="#a6f0cf" stop-opacity=".55"/>
+      <stop offset=".16" stop-color="#6fd3b0" stop-opacity=".3"/>
+      <stop offset=".4" stop-color="#4aa6a0" stop-opacity=".1"/>
+      <stop offset=".7" stop-color="#7a7fc0" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="aurB" x1="0" x2="0" y1="1" y2="0">
-      <stop offset="0" stop-color="#c8ffe4" stop-opacity="0"/>
-      <stop offset=".04" stop-color="#8eedc8" stop-opacity=".55"/>
-      <stop offset=".15" stop-color="#47bba0" stop-opacity=".3"/>
-      <stop offset=".4" stop-color="#5a7fb0" stop-opacity=".1"/>
-      <stop offset=".75" stop-color="#6a6fb0" stop-opacity="0"/>
+      <stop offset="0" stop-color="#c8f5e6" stop-opacity="0"/>
+      <stop offset=".06" stop-color="#9be6cf" stop-opacity=".4"/>
+      <stop offset=".2" stop-color="#5fb7b0" stop-opacity=".2"/>
+      <stop offset=".45" stop-color="#8a86c8" stop-opacity=".07"/>
+      <stop offset=".75" stop-color="#8a86c8" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="aurFade" x1="0" x2="0" y1="1" y2="0">
-      <stop offset="0" stop-color="#000"/><stop offset=".03" stop-color="#ccc"/><stop offset=".25" stop-color="#444"/><stop offset=".55" stop-color="#000"/>
+      <stop offset="0" stop-color="#000"/><stop offset=".04" stop-color="#bbb"/><stop offset=".25" stop-color="#444"/><stop offset=".55" stop-color="#000"/>
     </linearGradient>
     <mask id="aurMask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#aurFade)"/></mask>
     <pattern id="rays" width="97" height="10" patternUnits="userSpaceOnUse">
-      <rect x="0" width="5" height="10" fill="#c8ffe4" opacity=".22"/><rect x="17" width="2" height="10" fill="#c8ffe4" opacity=".18"/>
-      <rect x="31" width="9" height="10" fill="#c8ffe4" opacity=".12"/><rect x="52" width="3" height="10" fill="#c8ffe4" opacity=".22"/>
-      <rect x="66" width="6" height="10" fill="#c8ffe4" opacity=".1"/><rect x="85" width="2" height="10" fill="#c8ffe4" opacity=".2"/>
+      <rect x="0" width="6" height="10" fill="#d6fff0" opacity=".2"/><rect x="17" width="3" height="10" fill="#d6fff0" opacity=".14"/>
+      <rect x="31" width="10" height="10" fill="#d6fff0" opacity=".1"/><rect x="52" width="4" height="10" fill="#d6fff0" opacity=".18"/>
+      <rect x="66" width="7" height="10" fill="#d6fff0" opacity=".08"/><rect x="85" width="3" height="10" fill="#d6fff0" opacity=".16"/>
     </pattern>
-    <radialGradient id="moonGlow"><stop offset="0" stop-color="#e9f3ea" stop-opacity=".32"/><stop offset="1" stop-color="#e9f3ea" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moonGlow"><stop offset="0" stop-color="#f3f1e2" stop-opacity=".45"/><stop offset=".35" stop-color="#d9e4ee" stop-opacity=".16"/><stop offset="1" stop-color="#d9e4ee" stop-opacity="0"/></radialGradient>
     <radialGradient id="warm"><stop offset="0" stop-color="#ffc874" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
-    <linearGradient id="pane" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset="1" stop-color="#f0a24c"/></linearGradient>
-    <linearGradient id="water" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#16404c"/><stop offset="1" stop-color="#0c2a35"/></linearGradient>
+    <linearGradient id="pane" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset="1" stop-color="#f3ad55"/></linearGradient>
+    <linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#4f7192"/><stop offset=".45" stop-color="#2f4e6c"/><stop offset=".5" stop-color="#4a6c8c"/><stop offset=".55" stop-color="#2f4e6c"/><stop offset="1" stop-color="#28435f"/></linearGradient>
+    <linearGradient id="haze" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9fb8cf" stop-opacity="0"/><stop offset="1" stop-color="#9fb8cf" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="water" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3d5f7d"/><stop offset=".5" stop-color="#2b4a66"/><stop offset="1" stop-color="#213c56"/></linearGradient>
+    <linearGradient id="reflFade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="reflMask" maskUnits="userSpaceOnUse" x="-3000" y="620" width="7200" height="240"><rect x="-3000" y="625" width="7200" height="230" fill="url(#reflFade)"/></mask>
+    <linearGradient id="snowFront" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset="1" stop-color="#cfdbe8"/></linearGradient>
+    <linearGradient id="snowMid" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9e3ee"/><stop offset="1" stop-color="#b3c4d6"/></linearGradient>
+    ${far.slice(0, far.indexOf("</clipPath>") + 11)}
+    ${near.slice(0, near.indexOf("</clipPath>") + 11)}
   </defs>
 
   <g id="sky-stars"></g>
-  <circle cx="1080" cy="130" r="230" fill="url(#moonGlow)" data-tall="translate(-200,-700)"/>
-  ${aurora("only-wide", 0, 1)}
-  ${auroraTall()}
+  <circle cx="1080" cy="130" r="420" fill="url(#moonGlow)" data-tall="translate(-200,-700)"/>
+  ${auroraWide}
+  ${auroraTall}
 
-  <!-- far mountains -->
-  <g filter="url(#paperSoft)">
-    <path d="${ridge(farPts, 560)}" fill="#24495a"/>
-    <path d="${caps(farPts, 0.42, 14)}" fill="#7f9faa"/>
+  <!-- mountains rising from the fjord -->
+  ${far.slice(far.indexOf("</clipPath>") + 11)}
+  ${near.slice(near.indexOf("</clipPath>") + 11)}
+
+  <!-- far shore with a thin line of trees -->
+  <path d="M-3000,622 L4200,622 V640 H-3000 Z ${farShore.body}" fill="#2e4a63"/>
+
+  <!-- fjord: water, mirrored mountains, moon path -->
+  <rect x="-3000" y="630" width="7200" height="260" fill="url(#water)"/>
+  <g mask="url(#reflMask)" opacity=".55"><use href="#mNear" transform="matrix(1 0 0 -1 0 1262)"/></g>
+  <g class="moonpath" data-tall="translate(-200,0)" fill="#e9eedf" filter="url(#blur3)">
+    <rect x="1040" y="648" width="80" height="3" rx="1.5" opacity=".55"/><rect x="1056" y="664" width="52" height="3" rx="1.5" opacity=".5"/>
+    <rect x="1030" y="682" width="96" height="3" rx="1.5" opacity=".45"/><rect x="1062" y="700" width="40" height="3" rx="1.5" opacity=".45"/>
+    <rect x="1036" y="720" width="70" height="3" rx="1.5" opacity=".4"/><rect x="1050" y="744" width="60" height="3" rx="1.5" opacity=".35"/>
+    <rect x="1020" y="770" width="100" height="3" rx="1.5" opacity=".3"/><rect x="1058" y="798" width="44" height="3" rx="1.5" opacity=".25"/>
   </g>
-  <!-- near mountains -->
-  <g filter="url(#paper)">
-    <path d="${ridge(nearPts, 600)}" fill="#183a48"/>
-    <path d="${caps(nearPts, 0.38, 12)}" fill="#a9c1c5"/>
+  <g stroke="#a9c0d4" stroke-width="1.5" stroke-linecap="round" opacity=".35">
+    <path d="M60 700 H150 M190 726 H260 M30 750 H90 M-120 712 H-20 M-260 740 H-180 M320 846 H420 M760 850 H860 M560 862 H640 M-60 800 H40"/>
   </g>
-  <!-- far shore forest -->
-  <path filter="url(#paper)" d="M-3000,640 L4200,640 V700 H-3000 Z ${forest(-1600, 2800, 642, 22, 46, 16)}" fill="#0f2c36"/>
-  <!-- fjord water -->
-  <rect x="-3000" y="636" width="7200" height="200" fill="url(#water)"/>
-  <g stroke="#5f8f98" stroke-width="2" stroke-linecap="round" opacity=".45" class="ripples">
-    <path d="M60 662 H150 M200 690 H300 M40 708 H110 M330 668 H370 M-120 676 H-20 M-260 700 H-180 M140 726 H230"/>
+  <path d="M-3000 632 H4200" stroke="#7d9bb6" stroke-width="2" opacity=".45"/>
+
+  <!-- snowy land behind the cabins, with trees -->
+  <path filter="url(#soft)" d="M-3000,760 L-200,750 Q-60 730 60 700 Q120 676 150 676 L200 680 Q260 700 300 716 L420 690 Q520 664 640 660 Q820 654 1000 660 Q1200 654 1500 650 L4200 640 V776 H-3000 Z" fill="url(#snowMid)"/>
+  <path d="M-3000 776 H4200" stroke="#eef3f8" stroke-width="2" opacity=".6"/>
+  <path filter="url(#soft)" d="${backTrees.body}" fill="#2b4556"/>
+  <path d="${backTrees.snow}" fill="#d3dfea" opacity=".75"/>
+
+  <!-- jetty and rorbuer on stilts over the water -->
+  <g fill="#2a2c30">
+    <rect x="296" y="768" width="96" height="9" rx="2"/>
+    <rect x="302" y="776" width="6" height="52"/><rect x="340" y="776" width="6" height="52"/><rect x="378" y="776" width="6" height="52"/>
   </g>
-  <path d="M-3000 652 H4200" stroke="#2f5d68" stroke-width="2" opacity=".6"/>
-  <!-- near shore -->
-  <path filter="url(#paper)" d="M-3000,760 L180,758 Q300 752 360 720 Q420 684 520 664 Q640 646 800 650 Q1000 654 1200 640 L4200 630 V5000 H-3000 Z" fill="#8ea8ae"/>
-  <!-- forest behind the village -->
-  <path filter="url(#paper)" d="${forest(470, 2800, 668, 90, 170, 34, 10)} ${forest(-1600, 140, 760, 120, 200, 40, 6)}" fill="#11323b"/>
-  <path d="${(() => { seed = 5; let d = ""; for (let x = 480; x < 2800; x += 34 * (0.6 + rnd() * 0.8)) { const h = 90 + rnd() * 80; d += firSnow(x, 668, h, h * 0.42); } return d; })()}" fill="#5f8188" opacity=".6"/>
-
-  <!-- houses -->
-  ${house({ x: 380, y: 650, w: 140, h: 130, peak: 585, color: "#3c565c", roof: "#1b2a30", plank: "#2c4247" })}
-  ${house({ x: 560, y: 565, w: 220, h: 215, peak: 440, color: "#5c3533", roof: "#1f2528", plank: "#46282a" })}
-  ${house({ x: 820, y: 620, w: 140, h: 160, peak: 530, color: "#5d5241", roof: "#1d2427", plank: "#483f31" })}
-  <!-- chimney smoke-free chimneys -->
-  <rect x="720" y="470" width="26" height="56" fill="#2a2c2e"/><rect x="715" y="464" width="36" height="10" rx="5" fill="#e6eeec"/>
-  <!-- steps and doorstep light -->
-  <ellipse cx="670" cy="790" rx="70" ry="14" fill="url(#warm)" class="flicker"/>
-
-  <!-- jetty -->
-  <g fill="#2a2420">
-    <rect x="300" y="730" width="70" height="8" rx="2"/>
-    <rect x="306" y="736" width="6" height="40"/><rect x="356" y="736" width="6" height="40"/>
+  ${rorbu({ x: 380, y: 650, w: 140, h: 130, peak: 585, color: "#9b4034", dark: "#6e2a22", stilt: 48 })}
+  ${rorbu({ x: 560, y: 565, w: 220, h: 215, peak: 440, color: "#c09048", dark: "#8a6630", stilt: 48 })}
+  ${rorbu({ x: 820, y: 620, w: 140, h: 160, peak: 530, color: "#a3463a", dark: "#73302a", stilt: 48 })}
+  <rect x="722" y="476" width="24" height="56" fill="#3a3533"/><path d="M717 478 Q734 466 751 478 V482 H717 Z" fill="#eef3f7"/>
+  <!-- stilt and window reflections -->
+  <g opacity=".3" filter="url(#blur3)">
+    <path d="M386 836 h6 v30 h-6 Z M566 836 h6 v34 h-6 Z M770 836 h6 v34 h-6 Z M826 836 h6 v30 h-6 Z M952 836 h6 v30 h-6 Z" fill="#1d2a36"/>
+    <path d="M420 840 h36 v4 h-36 Z M610 846 h40 v4 h-40 Z M700 852 h44 v4 h-44 Z M860 842 h40 v4 h-40 Z" fill="#ffcf85"/>
   </g>
+  <path filter="url(#soft)" d="${midTrees.body}" fill="#22394a"/>
+  <path d="${midTrees.snow}" fill="#dbe5ef" opacity=".85"/>
 
-  <!-- middle snow bank (house bases) -->
-  <path filter="url(#paper)" d="M-3000,800 L200,798 Q260 790 320 772 Q420 770 520 778 Q600 784 700 776 Q820 768 960 776 Q1100 784 1200 770 L4200 760 V5000 H-3000 Z" fill="#c3d3d4"/>
-  <!-- small firs in the middle -->
-  <path filter="url(#paper)" d="${fir(990, 790, 150, 66)} ${fir(1040, 800, 110, 50)} ${fir(350, 800, 100, 44)} ${fir(1110, 800, 170, 72)}" fill="#0f2a31"/>
+  <!-- foreground snow bank -->
+  <path filter="url(#soft)" d="M-3000,880 L60,872 Q180 846 300 856 Q440 868 560 860 Q660 852 760 858 Q900 866 1000 858 Q1100 850 1200 858 L4200 850 V5000 H-3000 Z" fill="url(#snowFront)"/>
+  <path d="M600 990 Q700 930 900 900 M620 996 Q720 936 910 906" stroke="#bccbdb" stroke-width="3" fill="none" opacity=".7"/>
+  <path d="M-3000,895 L60,890 Q200 868 330 874" stroke="#ffffff" stroke-width="2" fill="none" opacity=".5"/>
 
-  <!-- foreground snow -->
-  <path filter="url(#paper)" d="M-3000,880 L60,872 Q200 850 340 870 Q480 892 640 866 Q800 842 960 866 Q1100 884 1200 860 L4200 850 V5000 H-3000 Z" fill="#dbe5e3"/>
-  <!-- tracks in the snow -->
-  <path d="M600 990 Q700 930 900 900 M620 996 Q720 936 910 906" stroke="#b6c8c8" stroke-width="3" fill="none" opacity=".7"/>
-
-  <!-- big foreground firs at the sides -->
-  <path filter="url(#paper)" d="${fir(40, 960, 560, 230)} ${fir(170, 990, 380, 170)} ${fir(-120, 980, 640, 260)} ${fir(-300, 990, 500, 220)} ${fir(1180, 960, 560, 230)} ${fir(1050, 1000, 330, 150)} ${fir(1330, 990, 640, 260)} ${fir(1500, 990, 520, 220)}" fill="#0a2026"/>
-  <path d="${firSnow(40, 960, 560, 230)} ${firSnow(1180, 960, 560, 230)} ${firSnow(-120, 980, 640, 260)} ${firSnow(1330, 990, 640, 260)}" fill="#35565c" opacity=".7"/>
-  <path d="M-3000,990 Q0 960 300 985 Q600 1010 900 980 Q1100 965 4200 990 V5000 H-3000 Z" fill="#e8efed" filter="url(#paper)"/>
+  <!-- big snowy firs at the sides (kept clear of the boat) -->
+  <path filter="url(#soft)" d="${bigTrees.body}" fill="#1b3140"/>
+  <path d="${bigTrees.snow}" fill="#e3ebf3" opacity=".9"/>
+  <path d="M-3000,990 Q0 962 300 985 Q600 1008 900 982 Q1100 968 4200 990 V5000 H-3000 Z" fill="#f1f5f9" filter="url(#soft)"/>
 `;
 fs.writeFileSync(OUT, svg);
-console.log("ok", svg.length);
+console.log("ok", Math.round(svg.length / 1024) + " KB");
