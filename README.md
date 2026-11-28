@@ -62,3 +62,30 @@ docker run --rm -v "$PWD/data:/data" advent sh scripts/prepare-photos.sh /data/r
 
 Behind an HTTPS proxy (e.g. Caddy) the login cookie is marked `Secure`
 automatically (via `X-Forwarded-Proto`).
+
+## On the server (next to cogni, behind the same Caddy)
+
+Planned setup for `_public/2026-11_website/server/` (not added there yet):
+
+```yaml
+# docker-compose.yml, under services:
+  advent:
+    build: ${ADVENT_SRC:-https://github.com/laraAsProjects/adventCalendar.git#main}
+    restart: unless-stopped
+    volumes:
+      - ./advent-data:/data      # calendars.json + one photo folder per calendar
+```
+
+```
+# Caddyfile: one subdomain, one path per calendar (advent.<domain>/<id>/)
+advent.{$DOMAIN} {
+	reverse_proxy advent:3000
+}
+```
+
+Then on the server: create `advent-data/calendars.json` (password set there,
+never sent anywhere else), copy the photos from the laptop into
+`advent-data/raw/` (e.g. with `scp`), run
+`docker compose run --rm advent sh scripts/prepare-photos.sh /data/raw /data/<id>`,
+delete `advent-data/raw/`, and start with `docker compose up -d --build`.
+DNS: one more A record `advent` pointing to the server's IP.
