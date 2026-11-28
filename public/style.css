@@ -85,3 +85,14 @@ body.layout-wide .only-tall, body.layout-tall .only-wide { display: none; }
   font-size: 24px; cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- admin date bar (only for the admin login) ---------- */
+#adminbar {
+  position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4;
+  display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px;
+  background: rgba(0, 0, 0, .55); color: #fff; font: 15px/1 system-ui, sans-serif; backdrop-filter: blur(6px);
+}
+#adminbar.preview { background: rgba(160, 60, 20, .8); }
+#adminbar span { min-width: 64px; text-align: center; font-weight: 600; }
+#adminbar button { min-width: 40px; height: 36px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .18); color: #fff; font-size: 18px; cursor: pointer; }
+#adminbar button[data-live] { font-size: 14px; padding: 0 12px; }

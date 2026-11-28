@@ -17,7 +17,8 @@ const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT || 3000);
-// DEV=1 allows ?testDate=2026-12-05 to pretend another day. Never set on the server.
+// DEV=1 allows ?testDate=2026-12-05 to pretend another day for everyone. Never set on
+// the server; there, only the admin (adminPassword in calendars.json) may do that.
 const DEV = process.env.DEV === "1";
 const TIME_ZONE = "Europe/Zurich";
 const COOKIE_DAYS = 30;
@@ -26,9 +27,11 @@ function loadConfig() {
   const file = path.join(DATA_DIR, "calendars.json");
   const cfg = JSON.parse(fs.readFileSync(file, "utf8"));
   if (!cfg.secret || cfg.secret.length < 16) throw new Error("calendars.json: 'secret' missing or too short");
+  if (cfg.adminPassword !== undefined && String(cfg.adminPassword).length < 8) throw new Error("calendars.json: 'adminPassword' too short (min. 8)");
   for (const [id, cal] of Object.entries(cfg.calendars || {})) {
     if (!/^[A-Za-z0-9-]+$/.test(id)) throw new Error(`calendar id '${id}': use only letters, digits, -`);
     if (!cal.password) throw new Error(`calendar '${id}': password missing`);
+    if (cal.password === cfg.adminPassword) throw new Error(`calendar '${id}': password must differ from adminPassword`);
     cal.year = Number(cal.year || new Date().getFullYear());
     cal.theme = cal.theme || "classic";
     if (!/^[a-z0-9-]+$/.test(cal.theme)) throw new Error(`calendar '${id}': bad theme name`);
@@ -52,9 +55,10 @@ function openDoors(cal, dateStr) {
   return 24; // after the year's December: everything stays open
 }
 
-function effectiveDate(url) {
+// ?testDate=YYYY-MM-DD pretends another day: only locally (DEV) or for the admin.
+function effectiveDate(url, role) {
   const t = url.searchParams.get("testDate");
-  if (DEV && t && /^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  if ((DEV || role === "admin") && t && /^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
   return todayInZurich();
 }
 
@@ -63,21 +67,25 @@ function effectiveDate(url) {
 function sign(text) {
   return crypto.createHmac("sha256", config.secret).update(text).digest("base64url");
 }
-function passwordTag(cal) {
-  // Changing the password logs everyone out.
-  return sign("pw:" + cal.password).slice(0, 12);
+// Two roles: "guest" (the calendar's shared password) and "admin" (the
+// server-wide adminPassword: may preview any date with ?testDate=).
+function passwordTag(cal, role) {
+  // Changing a password logs out everyone who used it.
+  return sign("pw:" + (role === "admin" ? config.adminPassword : cal.password)).slice(0, 12);
 }
-function makeCookieValue(id, cal) {
+function makeCookieValue(id, cal, role) {
   const exp = Date.now() + COOKIE_DAYS * 864e5;
-  return `${exp}.${sign(`${id}.${exp}.${passwordTag(cal)}`)}`;
+  return `${exp}.${role}.${sign(`${id}.${exp}.${role}.${passwordTag(cal, role)}`)}`;
 }
-function isLoggedIn(req, id, cal) {
+// Returns "guest", "admin" or null.
+function loginRole(req, id, cal) {
   const cookies = Object.fromEntries((req.headers.cookie || "").split(";").map((c) => c.trim().split("=")).filter((p) => p.length === 2));
   const v = cookies["ak_" + id];
-  if (!v) return false;
-  const [exp, mac] = v.split(".");
-  if (!exp || !mac || Number(exp) < Date.now()) return false;
-  return safeEqual(mac, sign(`${id}.${exp}.${passwordTag(cal)}`));
+  if (!v) return null;
+  const [exp, role, mac] = v.split(".");
+  if (!exp || !mac || Number(exp) < Date.now()) return null;
+  if (role !== "guest" && !(role === "admin" && config.adminPassword)) return null;
+  return safeEqual(mac, sign(`${id}.${exp}.${role}.${passwordTag(cal, role)}`)) ? role : null;
 }
 function safeEqual(a, b) {
   const ha = crypto.createHash("sha256").update(String(a)).digest();
@@ -183,26 +191,28 @@ const server = http.createServer(async (req, res) => {
       if (tooManyAttempts(ip)) return send(res, 429, "Too many attempts");
       let pw = "";
       try { pw = JSON.parse(await readBody(req)).password || ""; } catch { return send(res, 400, "Bad request"); }
-      if (!safeEqual(pw, cal.password)) { noteFailure(ip); return send(res, 401, "Wrong password"); }
+      const role = safeEqual(pw, cal.password) ? "guest" : config.adminPassword && safeEqual(pw, config.adminPassword) ? "admin" : null;
+      if (!role) { noteFailure(ip); return send(res, 401, "Wrong password"); }
       const secure = req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
       return send(res, 204, "", {
-        "Set-Cookie": `ak_${id}=${makeCookieValue(id, cal)}; Path=/${id}/; Max-Age=${COOKIE_DAYS * 86400}; HttpOnly; SameSite=Lax${secure}`,
+        "Set-Cookie": `ak_${id}=${makeCookieValue(id, cal, role)}; Path=/${id}/; Max-Age=${COOKIE_DAYS * 86400}; HttpOnly; SameSite=Lax${secure}`,
       });
     }
 
-    const loggedIn = isLoggedIn(req, id, cal);
+    const role = loginRole(req, id, cal);
+    const loggedIn = role !== null;
 
     if (action === "" && parts.length === 1) return sendPage(res, loggedIn ? "calendar.html" : "login.html", id, themeFor(cal, url));
     if (!loggedIn) return send(res, 401, "Login needed");
 
     if (action === "state") {
-      return send(res, 200, JSON.stringify({ open: openDoors(cal, effectiveDate(url)) }), { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      return send(res, 200, JSON.stringify({ open: openDoors(cal, effectiveDate(url, role)), admin: role === "admin" || undefined, year: role === "admin" ? cal.year : undefined }), { "Content-Type": "application/json", "Cache-Control": "no-store" });
     }
 
     if (action === "day" && parts.length === 3 && /^\d{1,2}$/.test(parts[2])) {
       const day = Number(parts[2]);
       if (day < 1 || day > 24) return send(res, 404, "Not found");
-      if (day > openDoors(cal, effectiveDate(url))) return send(res, 403, "Not yet");
+      if (day > openDoors(cal, effectiveDate(url, role))) return send(res, 403, "Not yet");
       const file = findMedia(id, day);
       if (!file) return send(res, 404, "Not found");
       return sendFile(res, file, { "Cache-Control": "private, max-age=3600" });

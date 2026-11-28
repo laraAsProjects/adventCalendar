@@ -1,5 +1,6 @@
 {
   "secret": "a long random text, e.g. from: openssl rand -base64 24",
+  "adminPassword": "your own password (min. 8 chars, different from the calendars): shows a date bar to preview any day",
   "calendars": {
     "fotos": { "password": "the shared password", "year": 2026, "theme": "nordic" }
   }

@@ -36,6 +36,15 @@ npm run dev                                     # http://localhost:3000/test/
 `npm run dev` sets `DEV=1`, which allows pretending another day:
 `http://localhost:3000/test/?testDate=2026-12-07`. Never set `DEV` on the server.
 
+## Preview any day (admin)
+
+`calendars.json` can hold an `adminPassword` (server-wide, different from the
+calendars' passwords). Logging in with it instead of the shared password
+shows a small date bar at the bottom: ‹ › step through 1–24 December, "Live"
+goes back to today. Only the admin may pretend another date; for guests the
+server ignores it, so nobody can peek ahead. Useful to check all real photos
+on the live server before December.
+
 ## Photos
 
 Name them by day (`01.jpg` … `24.jpg`, HEIC also works), put them in a

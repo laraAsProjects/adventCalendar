@@ -25,9 +25,9 @@
   const id = body.dataset.id;
   const theme = body.dataset.theme;
   const params = new URLSearchParams(location.search);
-  const qs = new URLSearchParams();
-  if (params.get("testDate")) qs.set("testDate", params.get("testDate"));
-  const q = qs.toString() ? "?" + qs : "";
+  // Preview of another day (works locally in DEV mode, and on the server only for the admin).
+  let testDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get("testDate") || "") ? params.get("testDate") : null;
+  const q = () => (testDate ? `?testDate=${testDate}` : "");
   const SEEN_KEY = `ak_seen_${id}`;
 
   const svg = document.getElementById("scene");
@@ -82,7 +82,7 @@
     const [cx, cy] = center(s);
     const size = s.r ? s.r * 2.6 : Math.max(s.w, s.h);
     const img = el("image", { x: cx - size / 2, y: cy - size / 2, width: size, height: size, preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#clip${s.day})` }, g);
-    img.setAttribute("href", `/${id}/day/${s.day}${q}`);
+    img.setAttribute("href", `/${id}/day/${s.day}${q()}`);
     T.outline(s, { fill: "none", class: "peek-frame" }, g, h);
   }
   function draw(s, state) {
@@ -128,10 +128,10 @@
   const viewer = document.getElementById("viewer");
   const photo = document.getElementById("photo");
   function show(day) {
-    photo.src = `/${id}/day/${day}${q}`;
+    photo.src = `/${id}/day/${day}${q()}`;
     viewer.hidden = false;
     requestAnimationFrame(() => viewer.classList.add("on"));
-    if (!seen.has(day)) { seen.add(day); saveSeen(); }
+    if (!testDate && !seen.has(day)) { seen.add(day); saveSeen(); }
   }
   function hide() {
     viewer.classList.remove("on");
@@ -154,10 +154,39 @@
 
   // ---------- start ----------
   async function refresh() {
-    const r = await fetch(`/${id}/state${q}`);
+    const r = await fetch(`/${id}/state${q()}`);
     if (r.status === 401) return location.reload();
-    const next = (await r.json()).open;
-    if (next !== open) { open = next; render(); }
+    const data = await r.json();
+    if (data.admin) adminBar(data.year);
+    if (data.open !== open) { open = data.open; render(); }
+    updateBar();
+  }
+
+  // ---------- admin: date bar to preview any day ----------
+  let bar = null, barYear = null;
+  function adminBar(year) {
+    barYear = year;
+    if (bar) return;
+    bar = document.createElement("div");
+    bar.id = "adminbar";
+    bar.innerHTML = '<button data-step="-1" aria-label="früher">‹</button><span></span><button data-step="1" aria-label="später">›</button><button data-live>Live</button>';
+    document.body.appendChild(bar);
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.hasAttribute("data-live")) testDate = null;
+      else {
+        const day = Math.min(24, Math.max(1, (testDate ? Number(testDate.slice(8)) : open || 0) + Number(b.dataset.step)));
+        testDate = `${barYear}-12-${String(day).padStart(2, "0")}`;
+      }
+      history.replaceState(null, "", location.pathname + q());
+      refresh();
+    });
+  }
+  function updateBar() {
+    if (!bar) return;
+    bar.querySelector("span").textContent = testDate ? `${Number(testDate.slice(8))}.${Number(testDate.slice(5, 7))}.` : `Live (${open})`;
+    bar.classList.toggle("preview", !!testDate);
   }
   async function start() {
     backdrop.innerHTML = await (await fetch(`/assets/themes/${theme}/scene.svg`)).text();
