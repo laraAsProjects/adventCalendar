@@ -71,6 +71,8 @@
   const lanternPath = (x, y, w, h) => `M${x + 6} ${y}H${x + w - 6}L${x + w} ${y + h - 10}L${x + w - 8} ${y + h}H${x + 8}L${x} ${y + h - 10}Z`;
 
   window.THEME = {
+    // Opened days just glow warm and light (no photo in the window).
+    peek: false,
     layouts: {
       wide: { viewBox: "0 0 1200 1000" },
       // Upright phones: the village climbs a hill, the sky with moon and

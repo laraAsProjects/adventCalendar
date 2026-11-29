@@ -37,8 +37,8 @@
 /* ---------- numbers ---------- */
 .spot .num { font-weight: normal; stroke-width: 6px; letter-spacing: .02em; }
 .scene .spot .pane { fill: var(--paper); }
-.scene .spot.ready .pane, .scene .spot.today .pane { fill: var(--cream); }
-.spot.ready, .spot.today { filter: drop-shadow(0 0 6px var(--glow)); }
+.scene .spot.ready .pane, .scene .spot.today .pane, .scene .spot.seen .pane { fill: var(--cream); }
+.spot.ready, .spot.today, .spot.seen { filter: drop-shadow(0 0 6px var(--glow)); }
 .spot.locked .num { stroke-width: 4px; }
 .spot .ray { stroke: var(--line); }
 .spot .peek-frame { stroke: var(--accent); stroke-width: 2.4; }
