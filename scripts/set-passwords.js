@@ -1,6 +1,6 @@
 // Creates or updates /data/calendars.json (passwords) on the server.
 // Run inside the container, from ~/server:
-//   docker compose run --rm advent node scripts/set-passwords.js famh:nordic friends:classic
+//   docker compose run --rm advent node scripts/set-passwords.js photos:nordic other:classic
 // Each argument = calendar id, optionally :theme. Asks for the admin password
 // and one password per calendar. Enter keeps an existing password.
 // Keeps everything else in the file (secret, other calendars) and saves a
