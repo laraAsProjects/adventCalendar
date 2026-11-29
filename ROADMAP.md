@@ -5,7 +5,7 @@ Status: Claude-Notizen / Recherche, von Lara ungeprüft
 ## Decided (Lara, 2026-11-28)
 
 - Four photo calendars (each its own 24 photos): two with theme `nordic`, one `classic`, one `lineart` (gold lines on white). Their path names live only in the server config, not in this public repo.
-- Videos instead of photos (section below) stay an idea.
+- Videos instead of photos (section below) stay an idea; not in 2026 (Lara, 29.11.).
 
 ## Next
 
